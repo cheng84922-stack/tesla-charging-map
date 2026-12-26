@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f2a1d">
 <title>特斯拉充電旅遊 Map 預覽版</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
   *{box-sizing:border-box;margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
   html,body{height:100%}
@@ -85,12 +85,17 @@
   .suggest-item .s-name{display:block;font-size:15px;font-weight:700;line-height:1.35}
   .suggest-item .s-addr{display:block;font-size:12px;color:#6b7568;line-height:1.4;margin-top:1px}
   .suggest-msg{padding:10px;font-size:13.5px;color:#6b7568;line-height:1.5}
+  .suggest-head{padding:6px 10px 2px;font-size:12px;font-weight:700;color:#6b7568}
   .suggest-pick{display:block;width:100%;text-align:left;padding:10px;border:0;border-top:1px solid #efe9da;background:#fff;font-size:14px;font-weight:600;color:#0f2a1d;cursor:pointer}
   #go{flex:1 1 0;min-width:0;height:40px;padding:0 6px;white-space:nowrap;border:0;border-radius:10px;background:#e8a33d;color:#201503;font-size:16px;font-weight:700;cursor:pointer}
   #startNav{display:block;width:100%;height:40px;line-height:40px;padding:0 12px;text-align:center;border-radius:10px;background:#0f2a1d;color:#fff;font-size:16px;font-weight:700;text-decoration:none;white-space:nowrap}
   #startNav.disabled{background:#d8d2c2;color:#8a917f;pointer-events:none}
   #startNav:active{background:#1c4a33}
-  #map{position:relative;z-index:0;flex:0 0 30dvh;min-height:150px}
+  #map{position:relative;z-index:0;flex:0 0 30dvh;min-height:150px;background:#0c0c0c}
+  #map .maplibregl-popup-content{background:#212228;color:#f2ede3;border-radius:10px;font-size:13px;line-height:1.5;padding:10px 12px}
+  #map .maplibregl-popup-content a{color:#ffd98a;font-weight:700}
+  #map .maplibregl-popup-tip{border-top-color:#212228;border-bottom-color:#212228}
+  #map .maplibregl-popup-close-button{color:#f2ede3;font-size:16px}
   #result{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;background:#fff;border-top:1px solid #e3ddd0}
   #chain{background:#fff;padding:2px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .nodes{display:flex;flex-direction:column}
@@ -112,7 +117,10 @@
   .node .op{font-size:11px;color:#6b7568;font-weight:400}
   .node .name a{color:#0f2a1d;text-decoration:underline;text-underline-offset:2px}
   .node .op a{color:#1c7a3d;font-weight:700;text-decoration:none}
-  .pin{width:26px;height:26px;border-radius:50%;background:#e8a33d;color:#201503;border:2px solid #0f2a1d;font-size:14px;font-weight:800;line-height:22px;text-align:center}
+  .pin{width:26px;height:26px;border-radius:50%;background:#e8a33d;color:#201503;border:2px solid #17181c;font-size:14px;font-weight:800;line-height:22px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6);cursor:pointer}
+  .pin-origin{background:#1c7a3d;color:#fff;font-size:12px}
+  .pin-dest{background:#c8402e;color:#fff;font-size:12px;width:auto;padding:0 8px;border-radius:999px}
+  .pin-backup{background:#2a2b33;color:#f2ede3;font-size:12px}
 </style>
 </head>
 <body>
@@ -202,8 +210,8 @@
 </div>
 
 <div class="inputs">
-  <div class="field-wrap"><label>起點</label><div class="input-locate"><input id="origin" value="" placeholder="目前位置" autocomplete="off" aria-label="起點，打店名或地名搜尋" aria-expanded="false"><button id="locateBtn" type="button" aria-label="用目前位置當起點" title="用目前位置當起點"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div><div class="suggest" id="suggest-origin" role="listbox" aria-label="起點搜尋建議"></div></div>
-  <div class="field-wrap"><label>目的地</label><input id="dest" value="" placeholder="要去哪裡" autocomplete="off" aria-label="目的地，打店名或地名搜尋" aria-expanded="false"><div class="suggest" id="suggest-dest" role="listbox" aria-label="目的地搜尋建議"></div></div>
+  <div class="field-wrap"><label>起點</label><div class="input-locate"><input id="origin" value="" placeholder="目前位置" autocomplete="off" aria-label="起點，打地址、店名、地名，或貼 Google Maps 連結" aria-expanded="false"><button id="locateBtn" type="button" aria-label="用目前位置當起點" title="用目前位置當起點"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div><div class="suggest" id="suggest-origin" role="listbox" aria-label="起點搜尋建議"></div></div>
+  <div class="field-wrap"><label>目的地</label><input id="dest" value="" placeholder="地址、店名或貼連結" autocomplete="off" aria-label="目的地，打地址、店名、地名，或貼 Google Maps 連結" aria-expanded="false"><div class="suggest" id="suggest-dest" role="listbox" aria-label="目的地搜尋建議"></div></div>
   <div><label>現在電量%</label><input id="pct" type="number" min="0" max="100" value="80" aria-label="現在電量%"></div>
 </div>
 <div class="row2">
@@ -222,7 +230,7 @@
 <div id="chain"><div class="nodes" id="nodes"></div></div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 /* 特斯拉充電旅遊 Map v1 試算引擎（純函式，無 DOM、無網路）
    依規劃書 v2.4 第 5 節（Una 2026-12-26 確認五條規則）+ 更正：排站以「總時間短優先」
@@ -492,13 +500,13 @@ var E = window.TeslaEngine;
 var car = "M3";
 var nights = 1;
 var mode = "camp", campNights = 1;
-var map = null, layer = null;
+var map = null, mapReady = false, routeMarkers = [], pendingRoute = null;
 var stations = [], stationStats = null, stationsPromise = null;
 /* 起點預設目前位置（開頁定位），目的地空白由使用者輸入 */
 var selected = { origin: null, dest: null };
 var geocodeCache = {}, lastGeocodeAt = 0;
 var routeCache = null, pickTarget = null, planSeq = 0;
-var stationLayer = null, allStations = [];
+var allStations = [];
 var OPERATORS = [
   { id: "tesla", label: "Tesla 超充" }, { id: "evalue", label: "華城 EVALUE" },
   { id: "upower", label: "U-POWER" }, { id: "evoasis", label: "源點 EVOASIS" },
@@ -528,20 +536,19 @@ function stationAllowed(s){
   if (s.station_type === "mixed") return settings.fast || settings.slow;
   return settings.fast;
 }
+function stationsGeoJson(){
+  return { type: "FeatureCollection", features: stations.map(function(st){
+    return { type: "Feature",
+      geometry: { type: "Point", coordinates: [st.lng, st.lat] },
+      properties: { name: st.name || "", operator: st.operator_name || "",
+        plugs: st.plug_count || "", power: st.max_power_kw || "",
+        address: st.address || "", lat: st.lat, lng: st.lng } };
+  }) };
+}
 function applyStationFilter(){
   stations = allStations.filter(stationAllowed);
-  if (stationLayer) {
-    stationLayer.clearLayers();
-    stations.forEach(function(s){
-      L.circleMarker([s.lat, s.lng], { radius: 4, color: "#0f2a1d", weight: 1,
-        fillColor: "#e8a33d", fillOpacity: .85 }).addTo(stationLayer)
-        .bindPopup("<b>" + esc(s.name) + "</b><br>" + esc(s.operator_name || "") +
-          (s.plug_count ? "・" + esc(s.plug_count) + " 槍" : "") +
-          (s.max_power_kw ? "・" + esc(s.max_power_kw) + " kW" : "") +
-          (s.address ? "<br>" + esc(s.address) : "") +
-          '<br><a href="' + navUrl(s.lat, s.lng) + '" target="_blank" rel="noopener">用 Google Maps 導航</a>');
-    });
-  }
+  if (mapReady && map.getSource("stations"))
+    map.getSource("stations").setData(stationsGeoJson());
 }
 
 function el(id){ return document.getElementById(id); }
@@ -609,23 +616,68 @@ function showStartNav(data, stops){
   a.setAttribute("aria-disabled", "false");
 }
 
-if (window.L) {
-  map = L.map("map", { renderer: L.canvas() }).setView([23.9, 120.9], 8);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    { attribution: "© OpenStreetMap contributors", maxZoom: 18 }).addTo(map);
-  stationLayer = L.layerGroup().addTo(map);
-  layer = L.layerGroup().addTo(map);
-  map.on("click", function(e){
-    if (!pickTarget) return;
-    var field = pickTarget; pickTarget = null;
-    var label = "地圖選點（" + e.latlng.lat.toFixed(4) + ", " + e.latlng.lng.toFixed(4) + "）";
-    el(field).value = label;
-    selected[field] = { label: label, display: label, lat: e.latlng.lat, lng: e.latlng.lng, query: label };
-    hideChoices();
-    plan(false);
-  });
-} else {
-  el("map").innerHTML = '<div style="padding:16px;color:#6b7568;font-size:13px">地圖載入失敗，電量鏈仍可試算；搜不到地點時無法地圖點選</div>';
+/* 地圖底圖比照 ChopChop 印章地圖的深色樣式：深炭黑向量底圖（dark） */
+if (window.maplibregl) {
+  try {
+    map = new maplibregl.Map({
+      container: "map",
+      style: "https://tiles.openfreemap.org/styles/dark",
+      center: [120.9, 23.9],
+      zoom: 7,
+      attributionControl: { compact: true }
+    });
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+    map.on("load", function(){
+      mapReady = true;
+      map.addSource("stations", { type: "geojson", data: stationsGeoJson() });
+      map.addLayer({ id: "station-dots", type: "circle", source: "stations",
+        paint: { "circle-radius": 4, "circle-color": "#e8a33d",
+          "circle-stroke-color": "#0c0c0c", "circle-stroke-width": 1,
+          "circle-opacity": .9 } });
+      map.addSource("route", { type: "geojson",
+        data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: "route-casing", type: "line", source: "route",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#0c0c0c", "line-width": 7, "line-opacity": .65 } });
+      map.addLayer({ id: "route-line", type: "line", source: "route",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#e8a33d", "line-width": 4 } });
+      map.on("click", "station-dots", function(e){
+        if (pickTarget || !e.features || !e.features.length) return;
+        var pr = e.features[0].properties;
+        new maplibregl.Popup({ offset: 10 })
+          .setLngLat([+pr.lng, +pr.lat])
+          .setHTML("<b>" + esc(pr.name) + "</b><br>" + esc(pr.operator || "") +
+            (pr.plugs ? "・" + esc(pr.plugs) + " 槍" : "") +
+            (pr.power ? "・" + esc(pr.power) + " kW" : "") +
+            (pr.address ? "<br>" + esc(pr.address) : "") +
+            '<br><a href="' + navUrl(+pr.lat, +pr.lng) +
+            '" target="_blank" rel="noopener">用 Google Maps 導航</a>')
+          .addTo(map);
+      });
+      map.on("mouseenter", "station-dots", function(){
+        map.getCanvas().style.cursor = "pointer";
+      });
+      map.on("mouseleave", "station-dots", function(){
+        map.getCanvas().style.cursor = "";
+      });
+      if (pendingRoute) {
+        var pr2 = pendingRoute; pendingRoute = null;
+        drawRoute(pr2.data, pr2.chosen);
+      }
+    });
+    map.on("click", function(e){
+      if (!pickTarget) return;
+      var field = pickTarget; pickTarget = null;
+      var label = "地圖選點";
+      el(field).value = label;
+      selected[field] = { label: label, display: label,
+        lat: e.lngLat.lat, lng: e.lngLat.lng, query: label };
+      hideChoices();
+      if (field === "dest") saveRecentDest(selected[field]);
+      plan(false);
+    });
+  } catch (e) { map = null; }
 }
 
 /* ---------- 站點資料 ---------- */
@@ -660,33 +712,272 @@ function loadStations(){
       missing: all.length - withCoord.length, excluded: excluded, usable: stations.length };
     var d = document.querySelector("header .demo");
     if (d) d.textContent = "預覽版・估計，待實車校正";
-    if (map) applyStationFilter();
+    applyStationFilter();
     return stations;
   });
   return stationsPromise;
 }
 
-/* ---------- 地理編碼（Nominatim，台灣範圍） ---------- */
-function geocode(q){
-  if (geocodeCache[q]) return Promise.resolve(geocodeCache[q]);
+/* ---------- 地理編碼：地址（含門牌）／店家 POI／座標／Google Maps 連結 ----------
+   台灣完整地址用 Nominatim 自由查詢常查不到，改用結構化查詢
+   street="45號 市府路" + city 才找得到門牌；再不行退一步查路名（標約略），
+   並以 Photon (photon.komoot.io，台灣 bbox) 備援店家與地名。 */
+var CATEGORY_ZH = { restaurant: "餐廳", cafe: "咖啡廳", fast_food: "速食", bar: "酒吧",
+  pub: "酒吧", bakery: "麵包店", convenience: "便利商店", supermarket: "超市",
+  mall: "商場", department_store: "百貨", hotel: "旅館", hostel: "旅館",
+  guest_house: "民宿", camp_site: "露營區", campsite: "露營區",
+  caravan_site: "露營車營地", fuel: "加油站", charging_station: "充電站",
+  parking: "停車場", attraction: "景點", museum: "博物館", park: "公園",
+  station: "車站", bus_station: "客運站", hospital: "醫院", pharmacy: "藥局",
+  school: "學校", university: "大學", marketplace: "市場", retail: "商店",
+  house: "地址", residential: "住宅區", neighbourhood: "地區", suburb: "地區",
+  city: "城市", town: "鄉鎮", village: "村里", administrative: "地區" };
+function categoryZh(type, cat){
+  if (CATEGORY_ZH[type]) return CATEGORY_ZH[type];
+  if (cat === "highway") return "道路";
+  if (cat === "tourism") return "景點";
+  if (cat === "shop") return "商店";
+  if (cat === "amenity") return "地點";
+  if (cat === "leisure") return "休閒地點";
+  return "地點";
+}
+function inTaiwan(lat, lng){
+  return lat >= 21.5 && lat <= 26.5 && lng >= 118 && lng <= 122.6;
+}
+function normalizeQuery(q){
+  var s = String(q || "").trim().replace(/[０-９]/g, function(c){
+    return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+  }).replace(/，/g, ",");
+  s = s.replace(/^\d{3,6}\s*/, "");                       // 郵遞區號
+  s = s.replace(/^(?:台灣|臺灣)(?=[\u4e00-\u9fff]{2,3}[市縣])/, "");
+  s = s.replace(/^(?:台灣|臺灣|Taiwan)\s+/i, "");
+  return s.trim();
+}
+var TW_CITIES = "台北市|臺北市|新北市|桃園市|台中市|臺中市|台南市|臺南市|高雄市|" +
+  "基隆市|新竹市|嘉義市|新竹縣|苗栗縣|彰化縣|南投縣|雲林縣|嘉義縣|屏東縣|" +
+  "宜蘭縣|花蓮縣|台東縣|臺東縣|澎湖縣|金門縣|連江縣";
+function parseTwAddress(q){
+  var s = q.replace(/\s+/g, "");
+  var re = new RegExp("^(?:" + TW_CITIES + ")?" +
+    "(?:[^路街巷弄號]{1,4}?[區鄉鎮市])?(?:[^路街巷弄號]{1,5}?[村里])?(?:\\d+鄰)?" +
+    "(.+?(?:大道|路|街)(?:[一二三四五六七八九十\\d]+段)?(?:\\d+巷)?(?:\\d+弄)?)" +
+    "(\\d+(?:-\\d+)?(?:之\\d+)?)號");
+  var m = s.match(re);
+  if (!m) return null;
+  var cityM = s.match(new RegExp("^(" + TW_CITIES + ")"));
+  var city = cityM ? cityM[1] : "";
+  var rest = s.slice(city.length);
+  var distM = rest.match(/^([^路街巷弄號]{1,4}?[區鄉鎮市])/);
+  var district = distM && distM[1] !== m[1] ? distM[1] : "";
+  return { city: city, district: district, road: m[1], number: m[2],
+    full: city + district + m[1] + m[2] + "號",
+    stripped: city + district + m[1] };
+}
+/* 貼座標或 Google Maps 連結直接解析，不用搜尋 */
+function parseCoordsOrLink(raw){
+  var s = String(raw || "").trim();
+  var decoded = s;
+  try { decoded = decodeURIComponent(s); } catch (e) {}
+  function pt(lat, lng, label){
+    lat = +lat; lng = +lng;
+    if (!isFinite(lat) || !isFinite(lng)) return null;
+    if (inTaiwan(lng, lat) && !inTaiwan(lat, lng)) { var t = lat; lat = lng; lng = t; }
+    if (!inTaiwan(lat, lng)) return { outside: true };
+    return { point: { label: label, display: label, lat: lat, lng: lng,
+      query: label, area: "", cat: "", sub: "" } };
+  }
+  var isLink = /https?:\/\//i.test(s) || /google\.[^/]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/i.test(s);
+  if (isLink) {
+    var nameM = decoded.match(/\/place\/([^/@?]+)/);
+    var name = nameM ? nameM[1].replace(/\+/g, " ").trim() : "";
+    var label = name || "Google Maps 連結位置";
+    var m = decoded.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) ||
+            decoded.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+            decoded.match(/[?&](?:q|query|destination|center|ll)=(-?\d+\.\d+)[,+ ](-?\d+\.\d+)/);
+    if (m) return pt(m[1], m[2], label);
+    var qM = decoded.match(/[?&](?:q|query|destination)=([^&]+)/);
+    if (qM) return { searchText: qM[1].replace(/\+/g, " ").trim() };
+    if (name) return { searchText: name };
+    var shareName = s.replace(/https?:\/\/\S+/gi, "").trim().split("\n")[0].trim();
+    if (shareName.length >= 2) return { searchText: shareName };
+    var urlM = s.match(/https?:\/\/\S+/i);
+    return { shortLink: urlM ? urlM[0] : s };
+  }
+  var cm = s.replace(/°[NE]/gi, "").match(
+    /^(-?\d{1,3}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)$/);
+  if (cm) return pt(cm[1], cm[2], "指定位置");
+  return null;
+}
+var geocodeHint = "";
+function nominatimSearch(params){
   var wait = Math.max(0, 1100 - (Date.now() - lastGeocodeAt));
   return new Promise(function(res){ setTimeout(res, wait); }).then(function(){
     lastGeocodeAt = Date.now();
-    var url = "https://nominatim.openstreetmap.org/search?q=" + encodeURIComponent(q) +
+    var qs = Object.keys(params).map(function(k){
+      return k + "=" + encodeURIComponent(params[k]);
+    }).join("&");
+    return fetchJson("https://nominatim.openstreetmap.org/search?" + qs +
       "&format=jsonv2&limit=8&countrycodes=tw&accept-language=zh-TW&addressdetails=1" +
-      "&viewbox=118,26.5,122.6,21.5&bounded=0";
-    return fetchJson(url, 15000);
-  }).then(function(rows){
-    var out = [];
-    (rows || []).forEach(function(r){
-      var pt = { label: r.name || (r.display_name || q).split(",")[0],
-        display: r.display_name || q, lat: +r.lat, lng: +r.lon, query: q };
-      if (!(pt.lat >= 21.5 && pt.lat <= 26.5 && pt.lng >= 118 && pt.lng <= 122.6)) return;
-      if (out.some(function(o){ return havKm(o, pt) < 0.8; })) return; // 同地點多筆合併
-      out.push(pt);
+      "&viewbox=118,26.5,122.6,21.5&bounded=0", 15000);
+  });
+}
+function nominatimCandidate(r, q){
+  var a = r.address || {};
+  var city = a.city || a.county || "";
+  var dist = a.suburb || a.town ||
+    (a.city_district && /[區鄉鎮市]$/.test(a.city_district) ? a.city_district : "");
+  var street = (a.road || "") + (a.house_number ? a.house_number.replace(/號$/, "") + "號" : "");
+  var label = r.name || street || (r.display_name || q).split(",")[0];
+  return { label: label, display: r.display_name || q, lat: +r.lat, lng: +r.lon,
+    query: q, area: city + dist, street: street,
+    cat: categoryZh(r.type, r.category),
+    exactHouse: r.type === "house" || !!a.house_number,
+    sub: [categoryZh(r.type, r.category), city + dist, street]
+      .filter(Boolean).join("・") };
+}
+function photonSearch(q){
+  var url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q) +
+    "&limit=8&bbox=118,21.5,122.6,26.5";
+  return fetchJson(url, 9000).then(function(doc){
+    return (doc.features || []).map(function(f){
+      var p = f.properties || {}, c = (f.geometry || {}).coordinates || [];
+      var city = p.city || p.county || p.state || "";
+      var dist = p.district && p.district !== city ? p.district : "";
+      var street = (p.street || "") + (p.housenumber ? p.housenumber + "號" : "");
+      var label = p.name || street || q;
+      var display = [label, city + dist, street].filter(Boolean).join("，");
+      return { label: label, display: display, lat: +c[1], lng: +c[0], query: q,
+        area: city + dist, street: street,
+        cat: categoryZh(p.osm_value, p.osm_key),
+        exactHouse: !!p.housenumber,
+        sub: [categoryZh(p.osm_value, p.osm_key), city + dist, street]
+          .filter(Boolean).join("・") };
     });
-    geocodeCache[q] = out;
-    return out;
+  });
+}
+function mergeCandidates(list){
+  var out = [];
+  list.forEach(function(c){
+    if (!c || !inTaiwan(c.lat, c.lng)) return;
+    var dup = out.some(function(o){
+      return havKm(o, c) < 0.12 ||
+        (o.label === c.label && o.area === c.area && o.street === c.street &&
+         havKm(o, c) < 1.5);
+    });
+    if (!dup) out.push(c);
+  });
+  return out.slice(0, 8);
+}
+function geocode(rawQ){
+  geocodeHint = "";
+  var parsed = parseCoordsOrLink(rawQ);
+  if (parsed && parsed.point) return Promise.resolve([parsed.point]);
+  if (parsed && parsed.shortLink) {
+    /* 短連結試著跟隨轉址解析；瀏覽器擋下就回找不到 */
+    return fetch(parsed.shortLink, { redirect: "follow" }).then(function(r){
+      var finalUrl = r && r.url ? r.url : "";
+      var again = finalUrl && finalUrl !== parsed.shortLink
+        ? parseCoordsOrLink(finalUrl) : null;
+      if (again && again.point) return [again.point];
+      if (again && again.searchText) return geocode(again.searchText);
+      return [];
+    }, function(){ return []; });
+  }
+  if (parsed && parsed.outside) {
+    geocodeHint = "找不到，換個關鍵字或在地圖上點選";
+    return Promise.resolve([]);
+  }
+  var q = normalizeQuery(parsed && parsed.searchText ? parsed.searchText : rawQ);
+  if (geocodeCache[q]) return Promise.resolve(geocodeCache[q]);
+  var addr = parseTwAddress(q);
+  var anyOk = false, lastErr = null;
+  function settle(promise){
+    return promise.then(function(v){ anyOk = true; return v; },
+      function(e){ lastErr = e; return []; });
+  }
+  function finish(cands){
+    cands = mergeCandidates(cands);
+    if (cands.length) geocodeCache[q] = cands;
+    if (!cands.length && !anyOk && lastErr) throw lastErr;
+    return cands;
+  }
+  function freeform(text){
+    return Promise.all([
+      settle(nominatimSearch({ q: text })).then(function(rows){
+        return (rows || []).map(function(r){ return nominatimCandidate(r, q); });
+      }),
+      settle(photonSearch(text))
+    ]).then(function(parts){ return parts[0].concat(parts[1]); });
+  }
+  var first, addrRoadFallback = [];
+  if (addr) {
+    var params = { street: addr.number + "號 " + addr.road };
+    if (addr.city && /縣$/.test(addr.city)) {
+      params.county = addr.city;
+      if (addr.district) params.city = addr.district;
+    } else if (addr.city || addr.district) {
+      params.city = addr.city || addr.district;
+    }
+    first = settle(nominatimSearch(params)).then(function(rows){
+      var cands = (rows || []).map(function(r){ return nominatimCandidate(r, q); });
+      var exact = cands.filter(function(c){ return c.exactHouse; });
+      if (exact.length) {
+        exact.forEach(function(c){
+          c.label = addr.full; c.cat = "地址";
+          c.sub = ["地址", c.area, addr.road + addr.number + "號"]
+            .filter(Boolean).join("・");
+          c.display = addr.full + (c.area ? "（" + c.area + "）" : "");
+        });
+        return exact;
+      }
+      addrRoadFallback = cands; /* 結構化只查到路名，先留著當約略備援 */
+      return [];
+    });
+  } else {
+    first = freeform(q);
+  }
+  return first.then(function(cands){
+    cands = mergeCandidates(cands);
+    if (cands.length) return finish(cands);
+    if (addr) {
+      /* 門牌查不到：退一步查路名，標約略位置讓使用者知道 */
+      return freeform(addr.stripped).then(function(roadCands){
+        var roadKey = addr.road.replace(/臺/g, "台");
+        var matched = roadCands.filter(function(c){
+          return (c.label + c.display).replace(/臺/g, "台").indexOf(roadKey) >= 0;
+        });
+        var use = matched.length ? matched :
+          (roadCands.length ? roadCands : addrRoadFallback);
+        use.forEach(function(c){
+          c.approx = true;
+          c.label = addr.full + "（約略位置）";
+          c.cat = "地址";
+          c.sub = ["約略位置，門牌查不到先以路名定位", c.area]
+            .filter(Boolean).join("・");
+          c.display = addr.full + "（約略位置" + (c.area ? "，" + c.area : "") + "）";
+        });
+        return finish(use);
+      });
+    }
+    /* 只有村里＋門牌、沒有路名的地址：去掉門牌查村里，標約略 */
+    var noHouse = q.replace(/\s+/g, "").replace(/\d+(?:之\d+)?號.*$/, "");
+    if (noHouse !== q.replace(/\s+/g, "") && noHouse.length >= 4)
+      return freeform(noHouse).then(function(cands){
+        cands.forEach(function(c){
+          c.approx = true;
+          c.label = q.replace(/\s+/g, "") + "（約略位置）";
+          c.cat = "地址";
+          c.sub = ["約略位置，門牌查不到先以村里定位", c.area]
+            .filter(Boolean).join("・");
+          c.display = c.label + (c.area ? "（" + c.area + "）" : "");
+        });
+        return finish(cands);
+      });
+    /* 店名加地區查不到時，退一步只查店名 */
+    var firstToken = q.split(/\s+/)[0];
+    if (firstToken && firstToken !== q && firstToken.length >= 2)
+      return freeform(firstToken).then(finish);
+    return finish([]);
   });
 }
 function hideChoices(){ el("choices").style.display = "none"; el("choices").innerHTML = ""; }
@@ -695,7 +986,10 @@ function showChoices(field, candidates, msg){
   var name = field === "origin" ? "起點" : "目的地";
   var html = '<div class="choice-title">' + esc(msg) + "</div>";
   candidates.forEach(function(c, i){
-    html += '<button type="button" class="choice" data-i="' + i + '">' + esc(c.display) + "</button>";
+    html += '<button type="button" class="choice" data-i="' + i + '">' +
+      esc(c.label || c.display) +
+      (c.sub ? '<span style="display:block;font-size:12px;color:#6b7568">' +
+        esc(c.sub) + "</span>" : "") + "</button>";
   });
   html += '<button type="button" class="choice pick">' +
     (map ? "在地圖上點選" + name : "地圖未載入，無法點選") + "</button>";
@@ -704,6 +998,9 @@ function showChoices(field, candidates, msg){
   Array.prototype.forEach.call(box.querySelectorAll(".choice[data-i]"), function(btn){
     btn.onclick = function(){
       selected[field] = candidates[+btn.getAttribute("data-i")];
+      el(field).value = selected[field].label || selected[field].display;
+      selected[field].query = el(field).value;
+      if (field === "dest") saveRecentDest(selected[field]);
       hideChoices();
       plan(false);
     };
@@ -717,11 +1014,11 @@ function showChoices(field, candidates, msg){
 }
 function resolvePlace(field){
   var q = el(field).value.trim();
-  if (!q) { showChoices(field, [], (field === "origin" ? "起點" : "目的地") + "還沒填，請輸入或在地圖點選"); return Promise.resolve(null); }
+  if (!q) { showChoices(field, [], (field === "origin" ? "起點" : "目的地") + "還沒填，請輸入地址、店名，或貼 Google Maps 連結"); return Promise.resolve(null); }
   if (selected[field] && selected[field].query === q) return Promise.resolve(selected[field]);
   return geocode(q).then(function(cands){
     if (!cands.length) {
-      showChoices(field, [], "搜不到「" + q + "」，請改關鍵字或在地圖點選（不猜座標、不試算）");
+      showChoices(field, [], "找不到，換個關鍵字或在地圖上點選");
       return null;
     }
     if (cands.length > 1) {
@@ -730,6 +1027,9 @@ function resolvePlace(field){
       return null;
     }
     selected[field] = cands[0];
+    el(field).value = cands[0].label || cands[0].display;
+    selected[field].query = el(field).value;
+    if (field === "dest") saveRecentDest(cands[0]);
     return cands[0];
   });
 }
@@ -757,8 +1057,8 @@ function suggestFooter(field, box){
   if (!map) return;
   var pick = document.createElement("button");
   pick.type = "button"; pick.className = "suggest-pick";
-  pick.textContent = "找不到？在地圖上點選" + (field === "origin" ? "起點" : "目的地");
-pick.onclick = function(){ startMapPick(field); };
+  pick.textContent = "在地圖上點選" + (field === "origin" ? "起點" : "目的地");
+  pick.onclick = function(){ startMapPick(field); };
   box.appendChild(pick);
 }
 function showSuggestMsg(field, msg){
@@ -771,11 +1071,71 @@ function showSuggestMsg(field, msg){
   box.classList.add("open");
   el(field).setAttribute("aria-expanded", "true");
 }
+/* 最近用過的目的地（存在這台裝置，點了直接用） */
+function loadRecentDest(){
+  try {
+    var list = JSON.parse(localStorage.getItem("teslaMapRecentDest") || "[]");
+    return Array.isArray(list) ? list.filter(function(c){
+      return c && c.label && isFinite(c.lat) && isFinite(c.lng);
+    }).slice(0, 8) : [];
+  } catch (e) { return []; }
+}
+function saveRecentDest(cand){
+  if (!cand || !cand.label) return;
+  try {
+    var list = loadRecentDest().filter(function(c){
+      return !(c.label === cand.label &&
+        Math.abs(c.lat - cand.lat) < 0.001 && Math.abs(c.lng - cand.lng) < 0.001);
+    });
+    list.unshift({ label: cand.label, display: cand.display || cand.label,
+      lat: cand.lat, lng: cand.lng, area: cand.area || "",
+      cat: cand.cat || "", sub: cand.sub || "" });
+    localStorage.setItem("teslaMapRecentDest", JSON.stringify(list.slice(0, 8)));
+  } catch (e) {}
+}
+function showRecentDest(){
+  var list = loadRecentDest();
+  if (!list.length) { hideSuggest("dest"); return; }
+  var box = el("suggest-dest");
+  box.innerHTML = "";
+  var head = document.createElement("div");
+  head.className = "suggest-head"; head.textContent = "最近去過";
+  box.appendChild(head);
+  suggestItems.dest = list; suggestActive.dest = -1;
+  list.forEach(function(cand){
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "suggest-item";
+    btn.setAttribute("role", "option");
+    var name = document.createElement("span");
+    name.className = "s-name"; name.textContent = cand.label;
+    btn.appendChild(name);
+    if (cand.sub) {
+      var addr = document.createElement("span");
+      addr.className = "s-addr"; addr.textContent = cand.sub;
+      btn.appendChild(addr);
+    }
+    btn.onclick = function(){ pickSuggest("dest", cand); };
+    box.appendChild(btn);
+  });
+  var clear = document.createElement("button");
+  clear.type = "button"; clear.className = "suggest-pick";
+  clear.textContent = "清除最近紀錄";
+  clear.onclick = function(){
+    try { localStorage.removeItem("teslaMapRecentDest"); } catch (e) {}
+    hideSuggest("dest");
+  };
+  box.appendChild(clear);
+  suggestFooter("dest", box);
+  box.classList.add("open");
+  el("dest").setAttribute("aria-expanded", "true");
+}
 function pickSuggest(field, cand){
   var label = cand.label || cand.display;
   selected[field] = { label: label, display: cand.display,
-    lat: cand.lat, lng: cand.lng, query: label };
+    lat: cand.lat, lng: cand.lng, query: label,
+    area: cand.area || "", cat: cand.cat || "", sub: cand.sub || "" };
   el(field).value = label;
+  if (field === "dest") saveRecentDest(selected[field]);
   hideSuggest(field);
   hideChoices();
   plan(false);
@@ -790,9 +1150,12 @@ function renderSuggest(field, cands){
     btn.setAttribute("role", "option");
     var name = document.createElement("span");
     name.className = "s-name"; name.textContent = cand.label || cand.display;
-    var addr = document.createElement("span");
-    addr.className = "s-addr"; addr.textContent = cand.display;
-    btn.appendChild(name); btn.appendChild(addr);
+    btn.appendChild(name);
+    if (cand.sub) {
+      var addr = document.createElement("span");
+      addr.className = "s-addr"; addr.textContent = cand.sub;
+      btn.appendChild(addr);
+    }
 btn.onclick = function(){ pickSuggest(field, cand); };
     box.appendChild(btn);
   });
@@ -803,8 +1166,13 @@ btn.onclick = function(){ pickSuggest(field, cand); };
 function scheduleSuggest(field){
   clearTimeout(suggestTimer[field]);
   var q = el(field).value.trim();
-  if (q.length < 2 || (selected[field] && selected[field].query === q)) {
+  if (selected[field] && selected[field].query === q) {
     suggestSeq[field]++; hideSuggest(field); return;
+  }
+  if (q.length < 2) {
+    suggestSeq[field]++;
+    if (field === "dest") showRecentDest(); else hideSuggest(field);
+    return;
   }
   showSuggestMsg(field, "搜尋「" + q + "」中…");
   suggestTimer[field] = setTimeout(function(){
@@ -812,11 +1180,11 @@ function scheduleSuggest(field){
     Promise.resolve().then(function(){ return geocode(q); }).then(function(cands){
       if (seq !== suggestSeq[field] || el(field).value.trim() !== q) return;
       if (!cands.length)
-        showSuggestMsg(field, "搜不到「" + q + "」，換個關鍵字試試，或在地圖上點選。");
+        showSuggestMsg(field, "找不到，換個關鍵字或在地圖上點選");
       else renderSuggest(field, cands);
     }, function(){
       if (seq !== suggestSeq[field] || el(field).value.trim() !== q) return;
-      showSuggestMsg(field, "搜尋連不上，稍後再打一次，或在地圖上點選。");
+      showSuggestMsg(field, "找不到，換個關鍵字或在地圖上點選");
     });
   }, 400);
 }
@@ -1067,35 +1435,57 @@ function isEastPoint(pt){
 }
 
 /* ---------- 畫面 ---------- */
+function clearRouteMap(){
+  routeMarkers.forEach(function(m){ m.remove(); });
+  routeMarkers = [];
+  if (mapReady && map.getSource("route"))
+    map.getSource("route").setData({ type: "FeatureCollection", features: [] });
+}
+function addRouteMarker(lat, lng, html, popupHtml){
+  var node = document.createElement("div");
+  node.innerHTML = html;
+  var marker = new maplibregl.Marker({ element: node.firstChild })
+    .setLngLat([lng, lat])
+    .setPopup(new maplibregl.Popup({ offset: 16 }).setHTML(popupHtml))
+    .addTo(map);
+  routeMarkers.push(marker);
+}
 function drawRoute(data, chosen){
-  if (!layer) return;
-  layer.clearLayers();
-  L.polyline(data.coords.map(function(p){ return [p.lat, p.lng]; }),
-    { color: "#0f2a1d", weight: 4, opacity: .85 }).addTo(layer);
-  L.marker([data.origin.lat, data.origin.lng]).addTo(layer)
-    .bindPopup("<b>" + esc(data.origin.display) + "</b><br>起點");
-  L.marker([data.dest.lat, data.dest.lng]).addTo(layer)
-    .bindPopup("<b>" + esc(data.dest.display) + "</b><br>目的地");
+  if (!map) return;
+  if (!mapReady) { pendingRoute = { data: data, chosen: chosen }; return; }
+  clearRouteMap();
+  map.getSource("route").setData({ type: "Feature",
+    geometry: { type: "LineString",
+      coordinates: data.coords.map(function(pt){ return [pt.lng, pt.lat]; }) },
+    properties: {} });
+  addRouteMarker(data.origin.lat, data.origin.lng,
+    '<div class="pin pin-origin">起</div>',
+    "<b>" + esc(data.origin.display) + "</b><br>起點");
+  addRouteMarker(data.dest.lat, data.dest.lng,
+    '<div class="pin pin-dest">目的地</div>',
+    "<b>" + esc(data.dest.display) + "</b><br>目的地");
   (chosen || []).forEach(function(pt, i){
-    L.marker([pt.lat, pt.lng], { icon: L.divIcon({ className: "",
-      html: '<div class="pin">' + (i + 1) + "</div>", iconSize: [26, 26], iconAnchor: [13, 13] }) })
-      .addTo(layer).bindPopup("<b>" + esc(pt.name) + "</b><br>" + esc(pt.operator || "") +
-        (pt.plugCount ? "・" + esc(pt.plugCount) + " 槍" : "") +
-        (pt.powerKw ? "・" + esc(pt.powerKw) + " kW" : "") +
-        (pt.address ? "<br>" + esc(pt.address) : "") +
-        "<br>繞路約 " + Math.round(pt.detourMin) + " 分鐘（估計）" +
-        '<br><a href="' + navUrl(pt.lat, pt.lng) + '" target="_blank" rel="noopener">用 Google Maps 導航</a>');
+    addRouteMarker(pt.lat, pt.lng, '<div class="pin">' + (i + 1) + "</div>",
+      "<b>" + esc(pt.name) + "</b><br>" + esc(pt.operator || "") +
+      (pt.plugCount ? "・" + esc(pt.plugCount) + " 槍" : "") +
+      (pt.powerKw ? "・" + esc(pt.powerKw) + " kW" : "") +
+      (pt.address ? "<br>" + esc(pt.address) : "") +
+      "<br>繞路約 " + Math.round(pt.detourMin) + " 分鐘（估計）" +
+      '<br><a href="' + navUrl(pt.lat, pt.lng) +
+      '" target="_blank" rel="noopener">用 Google Maps 導航</a>');
   });
   if (data.backup && data.backup.pt &&
       !(chosen || []).some(function(pt){ return pt.id === data.backup.pt.id; })) {
-    L.circleMarker([data.backup.pt.lat, data.backup.pt.lng],
-      { radius: 8, color: "#6b7568", weight: 2, fillColor: "#fff", fillOpacity: .9 })
-      .addTo(layer).bindPopup("<b>備案：" + esc(data.backup.pt.name) + "</b><br>" +
-        esc(data.backup.pt.operator || ""));
+    addRouteMarker(data.backup.pt.lat, data.backup.pt.lng,
+      '<div class="pin pin-backup">備</div>',
+      "<b>備案：" + esc(data.backup.pt.name) + "</b><br>" +
+      esc(data.backup.pt.operator || ""));
   }
-  map.fitBounds(L.latLngBounds(data.coords.map(function(p){ return [p.lat, p.lng]; })),
-    { padding: [24, 24] });
+  var bounds = new maplibregl.LngLatBounds();
+  data.coords.forEach(function(pt){ bounds.extend([pt.lng, pt.lat]); });
+  map.fitBounds(bounds, { padding: 28, duration: 0 });
 }
+
 function saveSettings(){
   try {
     localStorage.setItem("teslaMapSettings", JSON.stringify({
@@ -1224,7 +1614,7 @@ function plan(forceRoute, explicit){
     planSeq++;
     hideSuggest("origin"); hideSuggest("dest"); hideChoices(); hideStartNav();
     el("go").disabled = false;
-    el("warn").textContent = "輸入目的地，打 2 個字就會跳出候選，點選後自動排充電。";
+    el("warn").textContent = "輸入目的地：地址、店名都可以，也可以貼 Google Maps 連結；打 2 個字跳候選，點選後自動排充電。";
     if (explicit) el("dest").focus();
     return;
   }
@@ -1266,7 +1656,7 @@ function plan(forceRoute, explicit){
     .catch(function(e){
       if (seq !== planSeq) return;
       el("nodes").innerHTML = "";
-      if (layer) layer.clearLayers();
+      clearRouteMap();
       el("warn").innerHTML = '<span class="red">無法試算：' +
         esc(e && e.message ? e.message : "路線服務失敗") +
         "。輸入已保留，請稍後按「排充電」重試；不以直線距離代替真路線。</span>";
@@ -1398,6 +1788,7 @@ el("pct").addEventListener("change", function(){
   el(id).addEventListener("focus", function(){
     var input = el(id);
     setTimeout(function(){ input.select(); }, 0);
+    if (id === "dest" && input.value.trim().length < 2) showRecentDest();
   });
   el(id).addEventListener("compositionstart", function(){ composing = true; });
   el(id).addEventListener("compositionend", function(){
@@ -1494,6 +1885,7 @@ function applySettings(needRoute){
 }
 function numSetting(id, key, lo, hi, needRoute){
   el(id).addEventListener("change", function(){
+    if (el(id).value.trim() === "") { el(id).value = settings[key]; return; }
     var v = Number(el(id).value);
     if (isNaN(v)) { el(id).value = settings[key]; return; }
     v = clamp(v, lo, hi);
@@ -1534,6 +1926,7 @@ el("modeDaily").onclick = function(){ applyMode("daily"); };
 el("presetCamp").onclick = function(){ applyMode("camp"); };
 el("presetDaily").onclick = function(){ applyMode("daily"); };
 el("setNights").addEventListener("change", function(){
+  if (el("setNights").value.trim() === "") { el("setNights").value = nights; return; }
   var v = Number(el("setNights").value);
   if (isNaN(v)) { el("setNights").value = nights; return; }
   nights = clamp(Math.round(v), 0, 14);
@@ -1558,6 +1951,7 @@ Array.prototype.forEach.call(el("setOvernightPresets").querySelectorAll(".chip[d
 });
 numSetting("setFloor", "floor", 0, 60, false);
 el("setOvernight").addEventListener("change", function(){
+  if (el("setOvernight").value.trim() === "") { el("setOvernight").value = settings.overnight; return; }
   var v = Number(el("setOvernight").value);
   if (isNaN(v)) { el("setOvernight").value = settings.overnight; return; }
   v = clamp(v, 0, 50);
@@ -1587,6 +1981,22 @@ el("settingsReset").onclick = function(){
   fillSettingsPanel();
   applySettings(true);
 };
+Array.prototype.forEach.call(
+  el("settingsSheet").querySelectorAll('input[type="number"]'), function(input){
+    var lastValid = "";
+    input.addEventListener("focus", function(){
+      if (input.value !== "") lastValid = input.value;
+      input.placeholder = lastValid;
+      input.value = "";
+    });
+    input.addEventListener("blur", function(){
+      if (input.value.trim() === "") input.value = lastValid;
+    });
+    input.addEventListener("keydown", function(e){
+      if (e.key === "Escape") { e.stopPropagation(); input.value = lastValid; input.blur(); }
+      if (e.key === "Enter") input.blur();
+    });
+  });
 function openSettings(){ fillSettingsPanel(); el("settingsOverlay").classList.add("open"); }
 function closeSettings(){ el("settingsOverlay").classList.remove("open"); }
 el("gearBtn").onclick = openSettings;
@@ -1602,7 +2012,7 @@ document.addEventListener("keydown", function(e){
 restore();
 fillSettingsPanel();
 lastValidPct = el("pct").value;
-el("warn").textContent = "輸入目的地，打 2 個字就會跳出候選，點選後自動排充電。";
+el("warn").textContent = "輸入目的地：地址、店名都可以，也可以貼 Google Maps 連結；打 2 個字跳候選，點選後自動排充電。";
 loadStations().catch(function(){ stationsPromise = null; });
 locateOrigin(false);
 </script>
