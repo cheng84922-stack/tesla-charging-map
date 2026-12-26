@@ -668,7 +668,6 @@ function loadStations(){
 
 /* ---------- 地理編碼（Nominatim，台灣範圍） ---------- */
 function geocode(q){
-  if (q === DEFAULT_ORIGIN.query) return Promise.resolve([DEFAULT_ORIGIN]);
   if (geocodeCache[q]) return Promise.resolve(geocodeCache[q]);
   var wait = Math.max(0, 1100 - (Date.now() - lastGeocodeAt));
   return new Promise(function(res){ setTimeout(res, wait); }).then(function(){
