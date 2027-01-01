@@ -10,69 +10,73 @@
   *{box-sizing:border-box;margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
   html,body{height:100%}
   body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:#f6f3ec;color:#1c2a22}
-  header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 10px;background:#0f2a1d;color:#fff}
-  #gearBtn{flex:0 0 auto;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:15px;line-height:1;cursor:pointer;padding:0}
+  header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;background:#0f2a1d;color:#fff}
+  .head-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  #shareBtn{height:44px;padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+  #shareBtn:active{background:rgba(255,255,255,.32)}
+  button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e8a33d;outline-offset:2px}
+  #gearBtn{flex:0 0 auto;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:15px;line-height:1;cursor:pointer;padding:0}
   #gearBtn:active{background:rgba(255,255,255,.3)}
   #settingsOverlay{display:none;position:fixed;inset:0;z-index:2000;background:rgba(15,42,29,.45)}
   #settingsOverlay.open{display:block}
-  #settingsSheet{--row:clamp(32px,5dvh,40px);position:absolute;top:0;right:0;bottom:0;width:min(400px,100vw);background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:5px;padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-shadow:-4px 0 24px rgba(0,0,0,.25)}
-  #settingsSheet .seg{height:calc(var(--row) - 6px)}
+  #settingsSheet{--row:44px;position:absolute;top:0;right:0;bottom:0;width:min(400px,100vw);background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:3px;padding:6px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-shadow:-4px 0 24px rgba(0,0,0,.25)}
+  #settingsSheet .seg{height:46px}
   #settingsSheet .seg button{height:100%;padding:0 18px;cursor:pointer}
   #settingsSheet h2{font-size:17px}
   .set-head{display:flex;align-items:center;justify-content:space-between;min-height:32px}
-  #settingsClose{width:32px;height:32px;border:0;border-radius:50%;background:#f0ead9;font-size:15px;cursor:pointer}
-  .set-sec{font-size:13px;font-weight:700;color:#6b7568;margin-top:2px}
+  #settingsClose{width:44px;height:44px;border:0;border-radius:50%;background:#f0ead9;font-size:15px;cursor:pointer}
+  .set-sec{font-size:13px;font-weight:700;color:#4f5a4c;margin-top:2px}
   .set-list{border-top:1px solid #efe9da;margin-top:2px}
   .set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;height:var(--row);border-bottom:1px solid #efe9da}
   .set-row .lab{font-size:14.5px;font-weight:600;white-space:nowrap}
-  .set-row .lab small{font-size:12px;color:#6b7568;font-weight:400;margin-left:5px}
+  .set-row .lab small{font-size:12px;color:#4f5a4c;font-weight:400;margin-left:5px}
   .set-num{display:flex;align-items:center;gap:4px;flex:0 0 auto}
-  .set-num input{width:54px;height:calc(var(--row) - 6px);padding:0 6px;border:1px solid #cfc8b8;border-radius:8px;font-size:16px;text-align:right;background:#fff;color:#1c2a22}
-  .set-num span{font-size:12px;color:#6b7568;white-space:nowrap}
-  .chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .set-num input{width:54px;height:44px;padding:0 6px;border:1px solid #cfc8b8;border-radius:8px;font-size:16px;text-align:right;background:#fff;color:#1c2a22}
+  .set-num span{font-size:12px;color:#4f5a4c;white-space:nowrap}
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:4px}
   #setOperators{grid-template-columns:repeat(3,1fr)}
   #setOperators .chip{font-size:11.5px;padding:0 2px}
-  .set-sec-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;min-height:calc(var(--row) - 6px)}
+  .set-sec-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;min-height:44px}
   .set-sec-row .set-sec{margin-top:0}
   .speed-chips{display:flex;gap:6px}
-  .speed-chips .chip{width:64px;height:calc(var(--row) - 6px)}
-  .preset-groups{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .preset-groups .chip{height:calc(var(--row) - 6px);font-size:14.5px;font-weight:700}
+  .speed-chips .chip{width:64px;height:44px}
+  .preset-groups{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .preset-groups .chip{height:44px;font-size:14.5px;font-weight:700}
   .set-field{display:flex;align-items:center;gap:7px}
   .set-num.narrow input{width:44px}
-  .chip{height:calc(var(--row) - 6px);padding:0 6px;border:1.5px solid #cfc8b8;border-radius:999px;background:#fff;font-size:13px;color:#6b7568;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip{height:44px;padding:0 6px;border:1.5px solid #cfc8b8;border-radius:999px;background:#fff;font-size:13px;color:#4f5a4c;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .chip.on{border-color:#0f2a1d;background:#0f2a1d;color:#fff;font-weight:700}
-  .preset-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:5px 0;border-bottom:1px solid #efe9da}
-  .preset-row .chip{height:calc(var(--row) - 6px);padding:0 1px;font-size:11px;letter-spacing:-.3px}
-  .switch{position:relative;flex:0 0 auto;width:46px;height:27px}
+  .preset-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:3px 0;border-bottom:1px solid #efe9da}
+  .preset-row .chip{height:44px;padding:0 1px;font-size:11px;letter-spacing:-.3px}
+  .switch{position:relative;flex:0 0 auto;width:46px;height:44px}
   .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-  .switch i{position:absolute;inset:0;border-radius:999px;background:#d8d2c2;transition:background .15s;pointer-events:none}
+  .switch i{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:27px;border-radius:999px;background:#d8d2c2;transition:background .15s;pointer-events:none}
   .switch i:after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .15s}
   .switch input:checked + i{background:#0f2a1d}
   .switch input:checked + i:after{left:22px}
   #settingsMsg{position:absolute;left:14px;right:14px;bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:12.5px;color:#c02b1d;line-height:1.4;text-align:center;pointer-events:none}
   #settingsMsg:not(:empty){background:#fdf0ee;border-radius:8px;padding:5px 8px}
   .set-actions{position:sticky;bottom:0;display:flex;gap:8px;margin-top:auto;background:#fff;padding-top:6px}
-  #settingsDone{flex:1;height:42px;border:0;border-radius:10px;background:#e8a33d;color:#201503;font-size:16px;font-weight:700;cursor:pointer}
-  #settingsReset{height:42px;padding:0 14px;border:1.5px solid #cfc8b8;border-radius:10px;background:#fff;font-size:14px;cursor:pointer}
-  header .demo{font-size:11px;line-height:1.4;color:#ffd98a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .inputs{position:relative;z-index:1600;flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr 58px;gap:5px;padding:4px 10px 0;background:#fff}
-  .inputs label{font-size:10px;color:#6b7568;display:block;line-height:1.3}
-  .inputs input,.inputs select{width:100%;height:36px;padding:0 7px;border:1px solid #cfc8b8;border-radius:8px;font-size:16px;background:#fff;color:#1c2a22}
+  #settingsDone{flex:1;height:44px;border:0;border-radius:10px;background:#e8a33d;color:#201503;font-size:16px;font-weight:700;cursor:pointer}
+  #settingsReset{height:44px;padding:0 14px;border:1.5px solid #cfc8b8;border-radius:10px;background:#fff;font-size:14px;cursor:pointer}
+  header .demo{font-size:12px;min-width:0;line-height:1.4;color:#ffd98a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .inputs{position:relative;z-index:1600;flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr 62px;gap:5px;padding:4px 10px 0;background:#fff}
+  .inputs label{font-size:10px;color:#4f5a4c;display:block;line-height:1.3}
+  .inputs input,.inputs select{width:100%;height:44px;padding:0 7px;border:1px solid #cfc8b8;border-radius:8px;font-size:16px;background:#fff;color:#1c2a22}
   .row2{flex:0 0 auto;display:flex;gap:6px;padding:6px 10px;background:#fff;align-items:stretch;border-bottom:1px solid #e3ddd0}
-  .nav-slot{flex:1.15 1 0;min-width:0;min-height:40px}
-  .seg.mode-seg{flex:0 0 auto;height:40px}
-  .seg.mode-seg button{height:40px;padding:0 11px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .nav-slot{flex:1.15 1 0;min-width:0;min-height:44px}
+  .seg.mode-seg{flex:0 0 auto;height:44px}
+  .seg.mode-seg button{height:44px;padding:0 11px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
   .seg{display:flex;height:36px;border:1px solid #0f2a1d;border-radius:8px;overflow:hidden}
-  .seg button{height:36px;padding:0 12px;border:0;background:#fff;color:#66705f;font-size:14px}
+  .seg button{height:36px;padding:0 12px;border:0;background:#fff;color:#4f5a4c;font-size:14px}
   .seg button.on{background:#0f2a1d;color:#fff;font-weight:700}
   .seg.mode-seg{background:#ece7d8}
-  .seg.mode-seg button{background:#ece7d8;color:#66705f;font-weight:400}
+  .seg.mode-seg button{background:#ece7d8;color:#4f5a4c;font-weight:400}
   .seg.mode-seg button.on{background:#0f2a1d;color:#fff;font-weight:800}
   .field-wrap{position:relative;min-width:0}
   .input-locate{position:relative}
-  .input-locate input{padding-right:38px}
-  #locateBtn{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#f0ead9;color:#0f2a1d;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  .input-locate input{padding-right:48px}
+  #locateBtn{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:#f0ead9;color:#0f2a1d;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
   #locateBtn:active{background:#e3dcc6}
   #locateBtn:disabled{opacity:.45;cursor:default}
   #locateBtn svg{width:18px;height:18px}
@@ -80,16 +84,16 @@
   .suggest.open{display:block}
   #suggest-origin{left:0}
   #suggest-dest{right:-63px}
-  .suggest-item{display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:8px;background:#fff;cursor:pointer;color:#1c2a22}
+  .suggest-item{display:block;width:100%;min-height:44px;text-align:left;padding:8px 10px;border:0;border-radius:8px;background:#fff;cursor:pointer;color:#1c2a22}
   .suggest-item.active,.suggest-item:active{background:#f6f3ec}
   .suggest-item .s-name{display:block;font-size:15px;font-weight:700;line-height:1.35}
-  .suggest-item .s-addr{display:block;font-size:12px;color:#6b7568;line-height:1.4;margin-top:1px}
-  .suggest-msg{padding:10px;font-size:13.5px;color:#6b7568;line-height:1.5}
-  .suggest-head{padding:6px 10px 2px;font-size:12px;font-weight:700;color:#6b7568}
-  .suggest-pick{display:block;width:100%;text-align:left;padding:10px;border:0;border-top:1px solid #efe9da;background:#fff;font-size:14px;font-weight:600;color:#0f2a1d;cursor:pointer}
-  #go{flex:1 1 0;min-width:0;height:40px;padding:0 6px;white-space:nowrap;border:0;border-radius:10px;background:#e8a33d;color:#201503;font-size:16px;font-weight:700;cursor:pointer}
-  #startNav{display:block;width:100%;height:40px;line-height:40px;padding:0 12px;text-align:center;border-radius:10px;background:#0f2a1d;color:#fff;font-size:16px;font-weight:700;text-decoration:none;white-space:nowrap}
-  #startNav.disabled{background:#d8d2c2;color:#8a917f;pointer-events:none}
+  .suggest-item .s-addr{display:block;font-size:12px;color:#4f5a4c;line-height:1.4;margin-top:1px}
+  .suggest-msg{padding:10px;font-size:13.5px;color:#4f5a4c;line-height:1.5}
+  .suggest-head{padding:6px 10px 2px;font-size:12px;font-weight:700;color:#4f5a4c}
+  .suggest-pick{display:block;width:100%;min-height:44px;text-align:left;padding:10px;border:0;border-top:1px solid #efe9da;background:#fff;font-size:14px;font-weight:600;color:#0f2a1d;cursor:pointer}
+  #go{flex:1 1 0;min-width:0;height:44px;padding:0 6px;white-space:nowrap;border:0;border-radius:10px;background:#e8a33d;color:#201503;font-size:16px;font-weight:700;cursor:pointer}
+  #startNav{display:block;width:100%;height:44px;line-height:44px;padding:0 12px;text-align:center;border-radius:10px;background:#0f2a1d;color:#fff;font-size:16px;font-weight:700;text-decoration:none;white-space:nowrap}
+  #startNav.disabled{background:#d8d2c2;color:#4f5a4c;pointer-events:none}
   #startNav:active{background:#1c4a33}
   #map{position:relative;z-index:0;flex:0 0 30dvh;min-height:150px;background:#0c0c0c}
   #map .maplibregl-popup-content{background:#212228;color:#f2ede3;border-radius:10px;font-size:13px;line-height:1.5;padding:10px 12px}
@@ -102,29 +106,48 @@
   .node{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid #efe9da}
   .node .pct{font-size:22px;font-weight:800;text-align:right}
   .node .name{font-size:15px;color:#1c2a22;font-weight:600}
-  .node .sub{font-size:12px;color:#6b7568;text-align:right;white-space:nowrap}
+  .node .sub{font-size:12px;color:#4f5a4c;text-align:right;white-space:nowrap}
   .arrow{color:#9aa38f;font-size:11px;padding:2px 0 2px 72px}
-  .green{color:#1c7a3d}.yellow{color:#b97b08}.red{color:#c02b1d}
+  .green{color:#14632f}.yellow{color:#8a5a00}.red{color:#b02318}
   #warn{padding:6px 10px 2px;font-size:12px;background:#fff;line-height:1.45;color:#44503f}
   #warn:empty{display:none}
-  #preset{flex:0 0 auto;font-size:11px;color:#6b7568;padding:0 10px 4px;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #preset{flex:0 0 auto;font-size:11px;color:#4f5a4c;padding:0 10px 4px;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #preset:empty{display:none}
   #go:disabled{opacity:.55}
   #choices{display:none;flex:0 1 auto;max-height:32dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#fff8ea;border-bottom:1px solid #e3ddd0;padding:8px 10px}
   .choice-title{font-size:13px;font-weight:600;margin-bottom:6px}
   .choice{display:block;width:100%;text-align:left;min-height:44px;padding:8px 10px;margin-top:6px;border:1px solid #cfc8b8;border-radius:8px;background:#fff;font-size:14px;color:#1c2a22}
   .choice.pick{border-color:#0f2a1d;font-weight:600}
-  .node .op{font-size:11px;color:#6b7568;font-weight:400}
+  .node .op{font-size:11px;color:#4f5a4c;font-weight:400}
   .node .name a{color:#0f2a1d;text-decoration:underline;text-underline-offset:2px}
   .node .op a{color:#1c7a3d;font-weight:700;text-decoration:none}
   .pin{width:26px;height:26px;border-radius:50%;background:#e8a33d;color:#201503;border:2px solid #17181c;font-size:14px;font-weight:800;line-height:22px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6);cursor:pointer}
   .pin-origin{background:#1c7a3d;color:#fff;font-size:12px}
   .pin-dest{background:#c8402e;color:#fff;font-size:12px;width:auto;padding:0 8px;border-radius:999px}
   .pin-backup{background:#2a2b33;color:#f2ede3;font-size:12px}
+  .report-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px}
+  .report-row .report-lab{font-size:12px;color:#4f5a4c}
+  .report-chip{min-height:44px;padding:0 11px;border:1px solid #cfc8b8;border-radius:999px;background:#fff8ea;color:#5c3d00;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .report-chip:active{background:#f3e3bd}
+  #calib{border-top:1px solid #efe9da;padding:10px 0 2px;margin-top:4px}
+  #calib[hidden]{display:none}
+  .calib-title{font-size:13px;font-weight:700;color:#1c2a22}
+  .calib-title small{font-size:12px;font-weight:400;color:#4f5a4c;margin-left:5px}
+  .calib-row{display:flex;align-items:center;gap:8px;margin-top:7px}
+  .calib-row label{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;white-space:nowrap}
+  .calib-row input{width:62px;height:44px;padding:0 6px;border:1px solid #cfc8b8;border-radius:8px;font-size:16px;text-align:right;background:#fff;color:#1c2a22}
+  #calibBtn{flex:1;min-width:0;height:44px;border:0;border-radius:10px;background:#0f2a1d;color:#fff;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+  #calibMsg{font-size:12.5px;color:#44503f;line-height:1.5;margin-top:6px}
+  #calibMsg:empty{display:none}
+  .set-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;font-size:12px;color:#4f5a4c;line-height:1.35;padding:2px 0 0}
+  #clearReports{min-height:44px;padding:0 10px;border:1px solid #cfc8b8;border-radius:8px;background:#fff;color:#1c2a22;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  #clearReports:disabled{opacity:.45;cursor:default}
+  #toast{position:fixed;left:50%;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(8px);z-index:3000;max-width:calc(100vw - 24px);background:#0f2a1d;color:#fff;font-size:13.5px;line-height:1.45;text-align:center;padding:10px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
-<header><div class="demo">預覽版・估計，待實車校正</div><button id="gearBtn" type="button" aria-label="設定" title="設定">⚙</button></header>
+<header><div class="demo" id="buildInfo" title="估計，待實車校正；即時槍況未提供">預覽版・估計，待實車校正</div><div class="head-actions"><button id="shareBtn" type="button" aria-label="分享行程連結給朋友" title="分享行程（不含目前位置與電量）">分享行程</button><button id="gearBtn" type="button" aria-label="設定" title="設定">⚙</button></div></header>
 
 <div id="settingsOverlay" role="dialog" aria-modal="true" aria-label="設定">
   <div id="settingsSheet">
@@ -201,6 +224,7 @@
       </div>
     </div>
 
+    <div class="set-foot"><div style="display:flex;flex-direction:column;min-width:0"><span id="versionInfo">版 2027-01-02・站表載入中</span><span id="localInfo">避開 0 站・校準 0 次</span></div><button id="clearReports" type="button" disabled>清除回報</button></div>
     <div id="settingsMsg"></div>
     <div class="set-actions">
       <button id="settingsReset" type="button">恢復預設</button>
@@ -227,8 +251,9 @@
 <div id="map"></div>
 <div id="result">
 <div id="warn"></div>
-<div id="chain"><div class="nodes" id="nodes"></div></div>
+<div id="chain"><div class="nodes" id="nodes"></div><div id="calib" hidden><div class="calib-title">實際到站校準<small>照規劃充電後填，耗電會越算越準</small></div><div class="calib-row"><label for="calibPct">實際到站<input id="calibPct" type="number" min="0" max="100" step="1" inputmode="numeric" aria-label="實際到站電量%">%</label><button id="calibBtn" type="button">校準耗電</button></div><div id="calibMsg" role="status"></div></div></div>
 </div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
@@ -475,6 +500,20 @@
     };
   }
 
+  /* 校準：實際用電 ÷ 預估用電 → 修正耗電係數。
+     單次修正夾在 ±20~25% 內，避免一次填錯把係數帶歪；結果夾在 8~30 度/100km。 */
+  function calibrateConsumption(input) {
+    var predicted = input.predictedUsedPct, actual = input.actualUsedPct;
+    var current = input.currentConsumption;
+    if (!(predicted > 0) || !(actual > 0) || !(current > 0))
+      return { valid: false, reason: "用電必須大於 0，請確認實際到站%有沒有填錯" };
+    var ratio = actual / predicted;
+    var applied = Math.max(0.8, Math.min(1.25, ratio));
+    var next = Math.max(8, Math.min(30, Math.round(current * applied * 10) / 10));
+    return { valid: true, ratio: ratio, appliedRatio: applied,
+      clamped: applied !== ratio, current: current, next: next };
+  }
+
   /* 警告等級：紅=低於底線/安全，黃=高出不到 5%，綠=其餘 */
   function levelFor(arrivePct, threshold) {
     if (arrivePct < threshold) return { level: "red", text: "低於安全線" };
@@ -488,10 +527,120 @@
     smoothElevation: smoothElevation, backupReachable: backupReachable,
     canChargeBeforeClose: canChargeBeforeClose,
     safetyTarget: safetyTarget, localReservePct: localReservePct,
-    nextLaunchPreset: nextLaunchPreset, planRoute: planRoute, levelFor: levelFor
+    nextLaunchPreset: nextLaunchPreset, planRoute: planRoute, levelFor: levelFor,
+    calibrateConsumption: calibrateConsumption
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.TeslaEngine = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+/* 純函式小工具：分享編碼（不含目前位置與個人電量）、即時狀態、資料新鮮度、站點回報效期 */
+(function (global) {
+  "use strict";
+  function round5(v) { return Math.round(+v * 1e5) / 1e5; }
+  function inTaiwan(lat, lng) {
+    return isFinite(lat) && isFinite(lng) &&
+      lat >= 21.5 && lat <= 26.5 && lng >= 118 && lng <= 122.6;
+  }
+  /* 分享內容：起訖地點＋建議充電站 id＋平常/露營與晚數。
+     目前位置（定位）不進連結；車子、電量、個人設定不進連結，朋友用自己的重算。 */
+  function buildSharePayload(input) {
+    if (!input || !input.dest || !inTaiwan(+input.dest.lat, +input.dest.lng))
+      return null;
+    var origin = null;
+    var o = input.origin;
+    if (o && !o.isCurrent && o.label !== "目前位置" && inTaiwan(+o.lat, +o.lng))
+      origin = { n: String(o.label || "起點").slice(0, 80),
+        la: round5(o.lat), ln: round5(o.lng) };
+    return { v: 1, o: origin,
+      d: { n: String(input.dest.label || "目的地").slice(0, 80),
+        la: round5(input.dest.lat), ln: round5(input.dest.lng) },
+      s: (input.stationIds || []).filter(function (id) {
+        return typeof id === "string" && id.length <= 64;
+      }).slice(0, 8),
+      m: input.mode === "daily" ? "daily" : "camp",
+      ni: Math.max(0, Math.min(14, Math.round(+input.nights || 0))) };
+  }
+  function sanitizeShare(obj) {
+    if (!obj || obj.v !== 1 || !obj.d || !inTaiwan(+obj.d.la, +obj.d.ln))
+      return null;
+    var origin = null;
+    if (obj.o && inTaiwan(+obj.o.la, +obj.o.ln))
+      origin = { n: String(obj.o.n || "起點").slice(0, 80),
+        la: round5(obj.o.la), ln: round5(obj.o.ln) };
+    return { v: 1, o: origin,
+      d: { n: String(obj.d.n || "目的地").slice(0, 80),
+        la: round5(obj.d.la), ln: round5(obj.d.ln) },
+      s: Array.isArray(obj.s) ? obj.s.filter(function (id) {
+        return typeof id === "string" && id.length <= 64;
+      }).slice(0, 8) : [],
+      m: obj.m === "daily" ? "daily" : "camp",
+      ni: Math.max(0, Math.min(14, Math.round(+obj.ni || 0))) };
+  }
+  function encodeShare(payload) {
+    var json = JSON.stringify(payload);
+    var b64 = btoa(unescape(encodeURIComponent(json)));
+    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function decodeShare(code) {
+    try {
+      var b64 = String(code || "").replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      var json = decodeURIComponent(escape(atob(b64)));
+      return sanitizeShare(JSON.parse(json));
+    } catch (e) { return null; }
+  }
+  /* 即時槍況：現有站表沒有即時欄位，一律顯示未提供，不假裝有空位。
+     之後資料若帶 live.available 且 10 分鐘內更新，才顯示即時數字。 */
+  function liveStatusText(st, nowMs) {
+    var live = st && st.live;
+    if (live && live.available != null && live.updated_at) {
+      var ageMin = ((nowMs || Date.now()) - Date.parse(live.updated_at)) / 60000;
+      if (isFinite(ageMin) && ageMin >= -1 && ageMin <= 10) {
+        var t = new Date(live.updated_at);
+        var hh = ("0" + t.getHours()).slice(-2), mm = ("0" + t.getMinutes()).slice(-2);
+        return "即時空槍 " + live.available +
+          (live.total != null ? "/" + live.total : "") + "（" + hh + ":" + mm + " 更新）";
+      }
+    }
+    return "即時槍況未提供";
+  }
+  function verifiedAgeDays(st, nowMs) {
+    if (!st || !st.verified_at) return null;
+    var t = Date.parse(st.verified_at + "T00:00:00+08:00");
+    if (!isFinite(t)) return null;
+    return Math.floor(((nowMs || Date.now()) - t) / 86400000);
+  }
+  function freshnessText(st, nowMs) {
+    if (!st || !st.verified_at) return "查證日期未提供";
+    var text = "查證 " + st.verified_at;
+    var age = verifiedAgeDays(st, nowMs);
+    if (age != null && age > 90) text += "・資料較舊";
+    if (st.coord_quality === "geocoded") text += "・座標約略";
+    return text;
+  }
+  /* 回報效期：排隊 6 小時（暫時狀況），壞了/進不去 30 天；都可在設定清除 */
+  var REPORT_TTL_MS = { queue: 6 * 3600000, broken: 30 * 86400000,
+    blocked: 30 * 86400000 };
+  function isReportActive(report, nowMs) {
+    if (!report || !REPORT_TTL_MS[report.type] || !report.at) return false;
+    return (nowMs || Date.now()) - report.at < REPORT_TTL_MS[report.type];
+  }
+  function stationDateLabel(generatedAt) {
+    var t = Date.parse(generatedAt || "");
+    if (!isFinite(t)) return "";
+    try {
+      return new Date(t).toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
+    } catch (e) { return String(generatedAt).slice(0, 10); }
+  }
+  var api = { buildSharePayload: buildSharePayload, encodeShare: encodeShare,
+    decodeShare: decodeShare, sanitizeShare: sanitizeShare,
+    liveStatusText: liveStatusText, freshnessText: freshnessText,
+    verifiedAgeDays: verifiedAgeDays, isReportActive: isReportActive,
+    REPORT_TTL_MS: REPORT_TTL_MS, stationDateLabel: stationDateLabel };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  global.TeslaTrip = api;
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script>
@@ -505,7 +654,12 @@ var stations = [], stationStats = null, stationsPromise = null;
 /* 起點預設目前位置（開頁定位），目的地空白由使用者輸入 */
 var selected = { origin: null, dest: null };
 var geocodeCache = {}, lastGeocodeAt = 0;
-var routeCache = null, pickTarget = null, planSeq = 0;
+var routeCacheMap = new Map(), pickTarget = null, planSeq = 0;
+var BUILD_DATE = "2027-01-02";
+var PUBLIC_BASE = "https://cheng84922-stack.github.io/tesla-charging-map/";
+var stationTableDate = "", stationTableCount = 0;
+var reportsCache = null, sharedStationIds = [], sharedTrip = false;
+var lastChosenStationIds = [], lastCalib = null, calibMsgKeep = false;
 var allStations = [];
 var OPERATORS = [
   { id: "tesla", label: "Tesla 超充" }, { id: "evalue", label: "華城 EVALUE" },
@@ -546,8 +700,34 @@ function stationKind(s){
   if (hasAc) return "slow";
   return "unknown";
 }
+function getReports(){
+  if (reportsCache) return reportsCache;
+  var raw = {};
+  try { raw = JSON.parse(localStorage.getItem("teslaMapStationReports") || "{}") || {}; }
+  catch (e) { raw = {}; }
+  reportsCache = {};
+  var pruned = false;
+  Object.keys(raw).forEach(function(id){
+    if (window.TeslaTrip.isReportActive(raw[id], Date.now())) reportsCache[id] = raw[id];
+    else pruned = true;
+  });
+  if (pruned) saveReports();
+  return reportsCache;
+}
+function saveReports(){
+  try { localStorage.setItem("teslaMapStationReports", JSON.stringify(reportsCache || {})); }
+  catch (e) {}
+}
+function isReported(id){
+  var r = getReports()[id];
+  return !!(r && window.TeslaTrip.isReportActive(r, Date.now()));
+}
+function reportedCount(){
+  return Object.keys(getReports()).filter(isReported).length;
+}
 function stationAllowed(s){
   if (s.status === "closed") return false;
+  if (isReported(s.id)) return false; /* 本機回報避開：壞了/排隊/進不去 */
   // 六家官方業者各有開關；TDX 其他業者統一歸「其他業者」開關
   var opKey = Object.prototype.hasOwnProperty.call(settings.operators, s.operator_id)
     ? s.operator_id : "tdx";
@@ -564,9 +744,12 @@ function stationsGeoJson(){
       geometry: { type: "Point", coordinates: [st.lng, st.lat] },
       properties: { name: st.name || "", operator: st.operator_name || "",
         plugs: st.plug_count || "", power: st.max_power_kw || "",
-        address: st.address || "", lat: st.lat, lng: st.lng } };
+        address: st.address || "", lat: st.lat, lng: st.lng,
+        live: window.TeslaTrip.liveStatusText(st),
+        fresh: window.TeslaTrip.freshnessText(st) } };
   }) };
 }
+/* 篩選只換資料（setData），不重建 source/layer，地圖不閃 */
 function applyStationFilter(){
   stations = allStations.filter(stationAllowed);
   if (mapReady && map.getSource("stations"))
@@ -653,11 +836,40 @@ if (window.maplibregl) {
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
     map.on("load", function(){
       mapReady = true;
-      map.addSource("stations", { type: "geojson", data: stationsGeoJson() });
+      /* 站點聚合：全台 3,905 站先聚合成圈，放大才散開，不卡不閃 */
+      map.addSource("stations", { type: "geojson", data: stationsGeoJson(),
+        cluster: true, clusterMaxZoom: 12, clusterRadius: 48 });
+      map.addLayer({ id: "station-clusters", type: "circle", source: "stations",
+        filter: ["has", "point_count"],
+        paint: { "circle-color": "#e8a33d", "circle-opacity": .92,
+          "circle-stroke-color": "#0c0c0c", "circle-stroke-width": 1.5,
+          "circle-radius": ["step", ["get", "point_count"], 15, 20, 19, 100, 24, 500, 30] } });
+      map.addLayer({ id: "station-cluster-count", type: "symbol", source: "stations",
+        filter: ["has", "point_count"],
+        layout: { "text-field": ["get", "point_count_abbreviated"],
+          "text-font": ["Noto Sans Bold"], "text-size": 12 },
+        paint: { "text-color": "#201503" } });
       map.addLayer({ id: "station-dots", type: "circle", source: "stations",
-        paint: { "circle-radius": 4, "circle-color": "#e8a33d",
+        filter: ["!", ["has", "point_count"]],
+        paint: { "circle-radius": 5, "circle-color": "#e8a33d",
           "circle-stroke-color": "#0c0c0c", "circle-stroke-width": 1,
-          "circle-opacity": .9 } });
+          "circle-opacity": .95 } });
+      map.on("click", "station-clusters", function(e){
+        if (pickTarget || !e.features || !e.features.length) return;
+        var clusterId = e.features[0].properties.cluster_id;
+        var center = e.features[0].geometry.coordinates;
+        map.getSource("stations").getClusterExpansionZoom(clusterId,
+          function(err, zoom){
+            if (err) return;
+            map.easeTo({ center: center, zoom: Math.min(zoom + 0.5, 15) });
+          });
+      });
+      map.on("mouseenter", "station-clusters", function(){
+        map.getCanvas().style.cursor = "pointer";
+      });
+      map.on("mouseleave", "station-clusters", function(){
+        map.getCanvas().style.cursor = "";
+      });
       map.addSource("route", { type: "geojson",
         data: { type: "FeatureCollection", features: [] } });
       map.addLayer({ id: "route-casing", type: "line", source: "route",
@@ -675,6 +887,8 @@ if (window.maplibregl) {
             (pr.plugs ? "・" + esc(pr.plugs) + " 槍" : "") +
             (pr.power ? "・" + esc(pr.power) + " kW" : "") +
             (pr.address ? "<br>" + esc(pr.address) : "") +
+            "<br>" + esc(pr.live || "即時槍況未提供") +
+            (pr.fresh ? "・" + esc(pr.fresh) : "") +
             '<br><a href="' + navUrl(+pr.lat, +pr.lng) +
             '" target="_blank" rel="noopener">用 Google Maps 導航</a>')
           .addTo(map);
@@ -737,9 +951,13 @@ function loadStations(){
     stations = allStations.filter(stationAllowed);
     stationStats = { total: all.length, withCoord: withCoord.length,
       missing: all.length - withCoord.length, excluded: excluded, usable: stations.length };
-    var d = document.querySelector("header .demo");
-    if (d) d.textContent = "預覽版・估計，待實車校正";
+    stationTableDate = window.TeslaTrip.stationDateLabel(doc.generatedAt);
+    stationTableCount = all.length;
+    var d = el("buildInfo");
+    if (d) d.textContent = "預覽版・站表 " + (stationTableDate || "日期未提供") +
+      "・" + all.length.toLocaleString() + "站";
     applyStationFilter();
+    refreshLocalInfo();
     return stations;
   });
   return stationsPromise;
@@ -1015,7 +1233,7 @@ function showChoices(field, candidates, msg){
   candidates.forEach(function(c, i){
     html += '<button type="button" class="choice" data-i="' + i + '">' +
       esc(c.label || c.display) +
-      (c.sub ? '<span style="display:block;font-size:12px;color:#6b7568">' +
+      (c.sub ? '<span style="display:block;font-size:12px;color:#4f5a4c">' +
         esc(c.sub) + "</span>" : "") + "</button>";
   });
   html += '<button type="button" class="choice pick">' +
@@ -1157,6 +1375,7 @@ function showRecentDest(){
   el("dest").setAttribute("aria-expanded", "true");
 }
 function pickSuggest(field, cand){
+  sharedStationIds = []; sharedTrip = false; lastChosenStationIds = [];
   var label = cand.label || cand.display;
   selected[field] = { label: label, display: cand.display,
     lat: cand.lat, lng: cand.lng, query: label,
@@ -1231,6 +1450,10 @@ function stationScore(s){
   if ((s.max_power_kw || 0) >= 180) score -= 0.5;
   score -= Math.min(s.plug_count || 0, 10) * 0.05;
   score += (s.station_type === "dc_fast" || s.station_type === "supercharger") ? -0.3 : 1;
+  /* 資料新鮮度：查證越舊、座標越約略，優先序越後面 */
+  var age = window.TeslaTrip.verifiedAgeDays(s);
+  if (age != null && age > 90) score += Math.min((age - 90) / 275, 1) * 0.6;
+  if (s.coord_quality === "geocoded") score += 0.15;
   return score;
 }
 function buildRoute(origin, dest){
@@ -1250,7 +1473,7 @@ function buildRoute(origin, dest){
     // 站點投影到路線：沿線位置 pos(km) 與離線距離 off(km)
     var kx = 111.32 * Math.cos(23.9 * Math.PI/180), ky = 110.57;
     var xy = coords.map(function(p){ return [p.lng * kx, p.lat * ky]; });
-    stations.forEach(function(s){
+    allStations.forEach(function(s){
       var x = s.lng * kx, y = s.lat * ky, bestD = 1e9, bestPos = 0;
       for (var j = 0; j < xy.length - 1; j++) {
         var ax = xy[j][0], ay = xy[j][1], dx = xy[j+1][0]-ax, dy = xy[j+1][1]-ay;
@@ -1279,6 +1502,11 @@ function buildRoute(origin, dest){
         .slice(0, n).forEach(function(s){ candMap[s.id] = s; });
     }
     addNearest(origin, 3); addNearest(dest, 4);
+    /* 分享連結帶的充電站強制納入候選（本機回報避開的除外），朋友照原站重算 */
+    sharedStationIds.forEach(function(id){
+      var hit = allStations.filter(function(s){ return s.id === id; })[0];
+      if (hit && hit.status !== "closed" && !isReported(hit.id)) candMap[hit.id] = hit;
+    });
     var cand = Object.keys(candMap).map(function(k){ return candMap[k]; })
       .sort(function(a, c){ return a._pos - c._pos; });
     if (!cand.length) throw new Error("沿線沒有符合設定的充電站；請在右上設定多勾幾家");
@@ -1310,6 +1538,10 @@ function buildRoute(origin, dest){
         });
         if (opts.length) keepMap[opts[0].id] = opts[0];
       });
+      cand.forEach(function(s){
+        if (sharedStationIds.indexOf(s.id) >= 0 && s._detourMin <= settings.detour)
+          keepMap[s.id] = s;
+      });
       [[origin, 2], [dest, 3]].forEach(function(pair){
         cand.filter(function(s){ return s._detourMin <= settings.detour; })
           .sort(function(a, c){ return havKm(pair[0], a) - havKm(pair[0], c); })
@@ -1325,8 +1557,11 @@ function buildRoute(origin, dest){
         if (idx < 0) { deduped.push(s); return; }
         var curPref = deduped[idx].name.indexOf(dirWord) >= 0;
         var newPref = s.name.indexOf(dirWord) >= 0;
-        if ((newPref && !curPref) ||
-            (newPref === curPref && s._detourMin < deduped[idx]._detourMin))
+        var curShared = sharedStationIds.indexOf(deduped[idx].id) >= 0;
+        var newShared = sharedStationIds.indexOf(s.id) >= 0;
+        if ((newShared && !curShared) ||
+            (newShared === curShared && ((newPref && !curPref) ||
+            (newPref === curPref && s._detourMin < deduped[idx]._detourMin))))
           deduped[idx] = s;
       });
       keep = deduped.sort(function(a, c){ return a._pos - c._pos; });
@@ -1334,6 +1569,7 @@ function buildRoute(origin, dest){
       while (keep.length > 16) {
         var drop = -1, minGap = 1e9;
         for (var k = 2; k < keep.length - 3; k++) {
+          if (sharedStationIds.indexOf(keep[k].id) >= 0) continue;
           var gap = keep[k+1]._pos - keep[k-1]._pos;
           if (gap < minGap) { minGap = gap; drop = k; }
         }
@@ -1385,6 +1621,8 @@ function buildRoute(origin, dest){
               operator: s.operator_name,
               powerKw: s.max_power_kw || (stationKind(s) === "slow" ? 7 : null),
               plugCount: s.plug_count, address: s.address, city: s.city,
+              verified_at: s.verified_at, coord_quality: s.coord_quality,
+              live: s.live || null,
               detourMin: s._detourMin, _pos: s._pos, _tableIdx: s._tableIdx, _elev: s._elev };
           }))
           .concat([{ id: "dest", name: dest.label, type: "destination",
@@ -1497,6 +1735,8 @@ function drawRoute(data, chosen){
       (pt.plugCount ? "・" + esc(pt.plugCount) + " 槍" : "") +
       (pt.powerKw ? "・" + esc(pt.powerKw) + " kW" : "") +
       (pt.address ? "<br>" + esc(pt.address) : "") +
+      "<br>" + esc(window.TeslaTrip.liveStatusText(pt)) +
+      "・" + esc(window.TeslaTrip.freshnessText(pt)) +
       "<br>繞路約 " + Math.round(pt.detourMin) + " 分鐘（估計）" +
       '<br><a href="' + navUrl(pt.lat, pt.lng) +
       '" target="_blank" rel="noopener">用 Google Maps 導航</a>');
@@ -1553,6 +1793,7 @@ function renderPlan(data){
     hideStartNav();
     drawRoute(data, []);
     nodes.innerHTML = "";
+    el("calib").hidden = true; lastCalib = null; lastChosenStationIds = [];
     warn.innerHTML = '<span class="red">' + esc(safety.reason) + "</span>";
     return;
   }
@@ -1564,6 +1805,7 @@ function renderPlan(data){
     hideStartNav();
     drawRoute(data, []);
     nodes.innerHTML = "";
+    el("calib").hidden = true; lastCalib = null; lastChosenStationIds = [];
     var bestNear = null;
     data.points.forEach(function(pt, i){
       if (pt.type !== "station") return;
@@ -1574,10 +1816,27 @@ function renderPlan(data){
       (bestNear ? "<br>出發 " + Math.round(startPct) + "%，沿線最近候選站「" +
         esc(bestNear.pt.name) + "」預估到達 " + Math.round(bestNear.arrive) +
         "%（底線 " + bestNear.pt.floor + "%）。請先就近充電或提高出發電量。" : "") +
-      "<br>" + esc(safetyText);
+      "<br>" + esc(safetyText) +
+      (reportedCount() ? "<br>你回報避開了 " + reportedCount() +
+        " 站，設定裡可清除回報再試" : "");
     return;
   }
-  var best = r.plans[0], html = "";
+  /* 分享行程：原充電站組合可行就照原站排（用朋友自己的車與電量重算），
+     不可行才改排總時間最短，並在下方說明 */
+  var best = r.plans[0], sharedNote = "";
+  if (sharedStationIds.length) {
+    var match = r.plans.filter(function(plan){
+      var ids = plan.chain.filter(function(n){ return n.point.type === "station"; })
+        .map(function(n){ return n.point.id; });
+      return ids.length === sharedStationIds.length &&
+        ids.every(function(id){ return sharedStationIds.indexOf(id) >= 0; });
+    })[0];
+    if (match) { best = match; sharedNote = "照分享的充電站排，用你的車與電量重算"; }
+    else sharedNote = "分享的充電站不適合你的電量，已改排總時間最短";
+  } else if (sharedTrip) {
+    sharedNote = "朋友分享的行程，用你的車與電量重算";
+  }
+  var html = "";
   best.chain.forEach(function(node, i){
     if (i > 0) html += '<div class="arrow">↓ ' + Math.round(node.kmFromPrev) + " km</div>";
     var threshold = node.point.type === "destination" ? safety.target :
@@ -1591,8 +1850,17 @@ function renderPlan(data){
       '%</div><div class="name">' + nameHtml +
       (node.point.type === "station"
         ? '<div class="op">' + (node.point.operator ? esc(node.point.operator) + "・" : "") +
-          '<a href="' + navUrl(node.point.lat, node.point.lng) +
-          '" target="_blank" rel="noopener">單獨導航到這站 ›</a></div>'
+          esc(window.TeslaTrip.liveStatusText(node.point)) + "・" +
+          esc(window.TeslaTrip.freshnessText(node.point)) +
+          '<br><a href="' + navUrl(node.point.lat, node.point.lng) +
+          '" target="_blank" rel="noopener">單獨導航到這站 ›</a></div>' +
+          '<div class="report-row"><span class="report-lab">這站有問題？</span>' +
+          '<button type="button" class="report-chip" data-report="broken" data-id="' +
+          esc(node.point.id) + '">壞了</button>' +
+          '<button type="button" class="report-chip" data-report="queue" data-id="' +
+          esc(node.point.id) + '">排隊</button>' +
+          '<button type="button" class="report-chip" data-report="blocked" data-id="' +
+          esc(node.point.id) + '">進不去</button></div>'
         : (node.point.operator ? '<div class="op">' + esc(node.point.operator) + "</div>" : "")) + "</div>";
     if (node.point.type === "station")
       html += '<div class="sub">充到 ' + Math.round(node.departPct) + "%・約" +
@@ -1611,17 +1879,43 @@ function renderPlan(data){
       '<div class="sub">扣過夜與當地</div></div>';
   }
   nodes.innerHTML = html;
+  Array.prototype.forEach.call(nodes.querySelectorAll(".report-chip"), function(btn){
+    btn.onclick = function(){
+      reportStation(btn.getAttribute("data-id"), btn.getAttribute("data-report"), best);
+    };
+  });
+  lastChosenStationIds = best.chain.filter(function(n){
+    return n.point.type === "station";
+  }).map(function(n){ return n.point.id; });
+  var chargedPct = best.chain.reduce(function(sum, n){
+    return n.point.type === "station" ? sum + (n.departPct - n.arrivePct) : sum;
+  }, 0);
+  lastCalib = { startPct: startPct, destPct: best.destinationPct,
+    chargedPct: chargedPct,
+    predictedUsedPct: startPct - best.destinationPct + chargedPct };
+  el("calib").hidden = false;
+  if (!calibMsgKeep) el("calibMsg").textContent = "";
+  calibMsgKeep = false;
   showStartNav(data, best.chain.filter(function(n){ return n.point.type === "station"; })
     .map(function(n){ return n.point; }));
   drawRoute(data, best.chain.filter(function(n){ return n.point.type === "station"; })
     .map(function(n){ return n.point; }));
+  var overheadMin = best.stops.length * E.DEFAULTS.stopOverheadMin;
+  var detourOnlyMin = Math.max(0, best.detourMin - overheadMin);
   warn.innerHTML = Math.round(data.totalKm) + " km・行駛約 " + fmtDur(data.durationMin) +
-    (best.stops.length ? "・充電繞路約 " + Math.round(best.totalMin) + " 分鐘" : "・不用充電") +
+    (best.stops.length
+      ? "・充電約 " + Math.round(best.chargeMin) + " 分＋繞路 " +
+        Math.round(detourOnlyMin) + " 分＋進出 " + Math.round(overheadMin) +
+        " 分＝多花約 " + Math.round(best.totalMin) + " 分（總時間最短排序）"
+      : "・不用充電") +
     "・" + esc(safetyText) +
+    (sharedNote ? "・" + esc(sharedNote) : "") +
+    (reportedCount() ? "・已避開你回報的 " + reportedCount() + " 站" : "") +
     (settings.sentry && nights > 0 ? "・哨兵模式開（每晚多扣 " + settings.sentryPct + "%，估計）" : "") +
     (settings.conservative ? "・保守模式開" : "") +
     (data.elevOk ? "" : "・高度未取得，山路係數估計") +
-    "・營業/槍況未取得，出發前確認";
+    "・即時槍況未提供（站表 " + (stationTableDate || "日期未提供") +
+    "），出發前確認營業與槍況";
   try {
     localStorage.setItem("teslaMapLastTrip", JSON.stringify({ car: car,
       arrivalPct: best.destinationPct, nights: nights, overnightPct: overnight,
@@ -1634,6 +1928,14 @@ function resolveOrigin(){
     return Promise.resolve(selected.origin);
   if (!q || q === "目前位置") return locateOrigin(false);
   return resolvePlace("origin");
+}
+function routeCacheKey(origin, dest){
+  return [origin.lat.toFixed(5), origin.lng.toFixed(5),
+    dest.lat.toFixed(5), dest.lng.toFixed(5),
+    settings.fast ? 1 : 0, settings.slow ? 1 : 0, settings.detour,
+    OPERATORS.map(function(o){ return settings.operators[o.id] ? 1 : 0; }).join(""),
+    Object.keys(getReports()).filter(isReported).sort().join(","),
+    sharedStationIds.join(",")].join("|");
 }
 function plan(forceRoute, explicit){
   saveSettings();
@@ -1670,10 +1972,18 @@ function plan(forceRoute, explicit){
         return null;
       }
       hideChoices();
-      var key = pair.origin.lat + "," + pair.origin.lng + ">" + pair.dest.lat + "," + pair.dest.lng;
-      if (!forceRoute && routeCache && routeCache.key === key) return routeCache;
+      /* 路線快取：同起訖＋同篩選條件直接重用，不重打路線服務；最多留 5 條 */
+      var key = routeCacheKey(pair.origin, pair.dest);
+      if (!forceRoute && routeCacheMap.has(key)) {
+        var cached = routeCacheMap.get(key);
+        routeCacheMap.delete(key); routeCacheMap.set(key, cached);
+        return cached;
+      }
       return buildRoute(pair.origin, pair.dest).then(function(data){
-        routeCache = data;
+        data.cacheKey = key;
+        routeCacheMap.set(key, data);
+        while (routeCacheMap.size > 5)
+          routeCacheMap.delete(routeCacheMap.keys().next().value);
         return data;
       });
     })
@@ -1691,6 +2001,178 @@ function plan(forceRoute, explicit){
     .then(function(){
       if (seq === planSeq) el("go").disabled = false;
     });
+}
+
+/* ---------- 提示、站點回報、校準、分享 ---------- */
+var toastTimer = null;
+function showToast(msg){
+  var t = el("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3600);
+}
+var REPORT_LABEL = { broken: "壞了", queue: "排隊", blocked: "進不去" };
+function reportStation(id, type, best){
+  var node = (best.chain || []).filter(function(n){ return n.point.id === id; })[0];
+  var name = node ? node.point.name : "這站";
+  getReports()[id] = { type: type, at: Date.now(), name: name };
+  saveReports();
+  applyStationFilter();
+  refreshLocalInfo();
+  showToast("已避開「" + name + "」（" + (REPORT_LABEL[type] || type) +
+    "），重新排站；設定裡可清除回報");
+  plan(false);
+}
+function getCalibHistory(){
+  try {
+    var h = JSON.parse(localStorage.getItem("teslaMapCalib") || "null");
+    return h && isFinite(h.count) ? h : { count: 0 };
+  } catch (e) { return { count: 0 }; }
+}
+function refreshLocalInfo(){
+  var v = el("versionInfo"), li = el("localInfo"), clr = el("clearReports");
+  if (v) v.textContent = "版 " + BUILD_DATE + "・站表 " +
+    (stationTableDate || "載入中") + "・即時未提供";
+  if (li) li.textContent = "避開 " + reportedCount() + " 站・校準 " +
+    getCalibHistory().count + " 次";
+  if (clr) clr.disabled = reportedCount() === 0;
+}
+el("clearReports").onclick = function(){
+  reportsCache = {};
+  saveReports();
+  applyStationFilter();
+  refreshLocalInfo();
+  showToast("回報已清除，避開的站回到排站名單");
+  if (selected.dest) plan(false);
+};
+el("calibBtn").onclick = function(){
+  if (!lastCalib) { showToast("先排一次充電，再填實際到站%"); return; }
+  var raw = el("calibPct").value.trim(), actual = Number(raw);
+  if (raw === "" || isNaN(actual) || actual < 0 || actual > 100) {
+    el("calibMsg").textContent = "請填實際到站電量（0～100%）。";
+    return;
+  }
+  var actualUsed = lastCalib.startPct - actual + lastCalib.chargedPct;
+  var res = E.calibrateConsumption({ predictedUsedPct: lastCalib.predictedUsedPct,
+    actualUsedPct: actualUsed, currentConsumption: settings.consumption });
+  if (!res.valid) { el("calibMsg").textContent = res.reason + "。"; return; }
+  var hist = getCalibHistory();
+  hist.count += 1; hist.lastAt = Date.now(); hist.lastRatio = res.ratio;
+  try { localStorage.setItem("teslaMapCalib", JSON.stringify(hist)); } catch (e) {}
+  var diff = Math.round(actual - lastCalib.destPct);
+  if (res.next === settings.consumption) {
+    el("calibMsg").textContent = "預估到站 " + Math.round(lastCalib.destPct) +
+      "%、實際 " + Math.round(actual) + "%，耗電 " + settings.consumption +
+      " 度/100km 已很準，不用改（第 " + hist.count + " 次校準）。";
+    refreshLocalInfo();
+    return;
+  }
+  var oldCons = settings.consumption;
+  settings.consumption = res.next;
+  saveSettings();
+  fillSettingsPanel();
+  refreshLocalInfo();
+  el("calibMsg").textContent = "預估到站 " + Math.round(lastCalib.destPct) +
+    "%、實際 " + Math.round(actual) + "%（" +
+    (diff >= 0 ? "多剩 " + diff : "少剩 " + Math.abs(diff)) +
+    "%），耗電 " + oldCons + " → " + res.next + " 度/100km，已套用重算（第 " +
+    hist.count + " 次校準" + (res.clamped ? "；單次修正有上限，避免填錯帶歪" : "") + "）。";
+  calibMsgKeep = true;
+  plan(false);
+};
+el("calibPct").addEventListener("keydown", function(e){
+  if (e.key === "Enter") { e.preventDefault(); el("calibBtn").click(); }
+});
+function copyShareUrl(url){
+  function done(){ showToast("分享連結已複製（不含目前位置與電量）"); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = url;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    if (ok) done();
+    else showToast("複製失敗，請改用瀏覽器的分享功能");
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(url).then(done, fallback);
+  else fallback();
+}
+function doShare(){
+  var payload = window.TeslaTrip.buildSharePayload({
+    origin: selected.origin, dest: selected.dest,
+    stationIds: lastChosenStationIds, mode: mode, nights: nights });
+  if (!payload) { showToast("先選好目的地，再分享行程"); return; }
+  var url = PUBLIC_BASE + "#t=" + window.TeslaTrip.encodeShare(payload);
+  var text = "充電行程：" + (payload.o ? payload.o.n + " → " : "目的地 ") +
+    payload.d.n + "（用你的車和電量重算）";
+  if (navigator.share) {
+    navigator.share({ title: "特斯拉充電旅遊 Map", text: text, url: url })
+      .then(function(){}, function(err){
+        if (err && err.name === "AbortError") return;
+        copyShareUrl(url);
+      });
+  } else copyShareUrl(url);
+}
+el("shareBtn").onclick = function(){
+  var destQ = el("dest").value.trim(), originQ = el("origin").value.trim();
+  if (!destQ && !selected.dest) {
+    showToast("先輸入目的地，再分享行程");
+    el("dest").focus();
+    return;
+  }
+  var steps = Promise.resolve();
+  if (originQ && originQ !== "目前位置" &&
+      !(selected.origin && selected.origin.query === originQ))
+    steps = steps.then(function(){ return resolvePlace("origin"); });
+  if (!(selected.dest && selected.dest.query === destQ))
+    steps = steps.then(function(){ return resolvePlace("dest"); });
+  steps.then(function(){
+    if (selected.dest) doShare();
+    else showToast("先選正確的目的地，再分享行程");
+  }, function(){ showToast("先選正確的目的地，再分享行程"); });
+};
+function initFromShareHash(){
+  var m = String(location.hash || "").match(/[#&]t=([A-Za-z0-9_-]+)/);
+  if (!m) return false;
+  var p = window.TeslaTrip.decodeShare(m[1]);
+  if (!p) return false;
+  sharedTrip = true;
+  sharedStationIds = p.s || [];
+  mode = p.m;
+  if (mode === "camp") {
+    nights = Math.max(1, p.ni || 1); campNights = nights;
+    settings.floor = 25; settings.overnight = 10;
+    settings.sentry = true; settings.local = 5;
+  } else {
+    nights = 0;
+    settings.floor = 20; settings.overnight = 2;
+    settings.overnightBasic = 2; settings.sentry = false; settings.local = 0;
+  }
+  selected.dest = { label: p.d.n, display: p.d.n, lat: p.d.la, lng: p.d.ln,
+    query: p.d.n, area: "", cat: "", sub: "" };
+  el("dest").value = p.d.n;
+  if (p.o) {
+    selected.origin = { label: p.o.n, display: p.o.n, lat: p.o.la, lng: p.o.ln,
+      query: p.o.n, area: "", cat: "", sub: "" };
+    el("origin").value = p.o.n;
+  } else {
+    selected.origin = null;
+    el("origin").value = "";
+    el("origin").placeholder = "目前位置";
+  }
+  lastChosenStationIds = [];
+  fillSettingsPanel();
+  el("preset").textContent = "朋友分享的行程：用你的車和現在電量重算" +
+    (p.o ? "" : "，起點用你的目前位置");
+  try { history.replaceState(null, "", location.pathname + location.search); }
+  catch (e) {}
+  plan(false);
+  return true;
 }
 
 /* ---------- 設定與輸入 ---------- */
@@ -1768,7 +2250,7 @@ function locateOrigin(explicit){
       locating = null; btn.disabled = false;
       var typed = el("origin").value.trim();
       if (!explicit && typed && typed !== "目前位置") { resolve(selected.origin); return; }
-      selected.origin = { label: "目前位置", display: "目前位置",
+      selected.origin = { label: "目前位置", display: "目前位置", isCurrent: true,
         lat: pos.coords.latitude, lng: pos.coords.longitude, query: "目前位置" };
       el("origin").value = "目前位置";
       hideSuggest("origin");
@@ -1830,6 +2312,7 @@ el("pct").addEventListener("change", function(){
   });
   el(id).addEventListener("input", function(){
     selected[id] = null;
+    sharedStationIds = []; sharedTrip = false; lastChosenStationIds = [];
     if (!composing) scheduleSuggest(id);
   });
   el(id).addEventListener("keydown", function(e){
@@ -1907,7 +2390,7 @@ function applySettings(needRoute){
   el("settingsMsg").textContent = msg;
   saveSettings();
   if (msg) return;
-  if (needRoute) { routeCache = null; applyStationFilter(); }
+  if (needRoute) applyStationFilter(); /* 快取鍵含篩選條件，舊路線不會誤用 */
   clearTimeout(settingsTimer);
   settingsTimer = setTimeout(function(){ plan(needRoute); }, 350);
 }
@@ -2027,7 +2510,7 @@ Array.prototype.forEach.call(
       if (e.key === "Enter") input.blur();
     });
   });
-function openSettings(){ fillSettingsPanel(); el("settingsOverlay").classList.add("open"); }
+function openSettings(){ fillSettingsPanel(); refreshLocalInfo(); el("settingsOverlay").classList.add("open"); }
 function closeSettings(){ el("settingsOverlay").classList.remove("open"); }
 el("gearBtn").onclick = openSettings;
 el("settingsClose").onclick = closeSettings;
@@ -2041,10 +2524,11 @@ document.addEventListener("keydown", function(e){
 
 restore();
 fillSettingsPanel();
+refreshLocalInfo();
 lastValidPct = el("pct").value;
 el("warn").textContent = "輸入目的地：地址、店名都可以，也可以貼 Google Maps 連結；打 2 個字跳候選，點選後自動排充電。";
 loadStations().catch(function(){ stationsPromise = null; });
-locateOrigin(false);
+if (!initFromShareHash()) locateOrigin(false);
 </script>
 </body>
 </html>
