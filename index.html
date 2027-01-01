@@ -83,13 +83,8 @@
   #locateBtn svg{position:relative;width:17px;height:17px}
   #locateBtn.locating{color:#8a5a00}
   #locateBtn.locating svg{animation:locateSpin 1.1s linear infinite}
-  #locateBtn.failed{color:#b02318}
-  #locateBtn.failed:before{background:#fdf0ee}
   @keyframes locateSpin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){#locateBtn.locating svg{animation:none}}
-  #locateStatus{display:none;width:100%;min-height:36px;margin-top:4px;padding:4px 8px;border:1px solid #e8c9a0;border-radius:8px;background:#fff8ea;color:#5c3d00;font-size:12.5px;line-height:1.35;text-align:left;cursor:pointer}
-  #locateStatus.show{display:block}
-  #locateStatus:disabled{cursor:default;color:#4f5a4c;border-color:#e3ddd0;background:#f6f3ec}
   .suggest{display:none;position:absolute;top:calc(100% + 4px);z-index:1700;width:min(340px,calc(100vw - 20px));max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid #cfc8b8;border-radius:10px;box-shadow:0 8px 24px rgba(15,42,29,.22);padding:4px}
   .suggest.open{display:block}
   #suggest-origin{left:0}
@@ -121,8 +116,6 @@
   .green{color:#14632f}.yellow{color:#8a5a00}.red{color:#b02318}
   #warn{padding:6px 10px 2px;font-size:12px;background:#fff;line-height:1.45;color:#44503f}
   #warn:empty{display:none}
-  #preset{flex:0 0 auto;font-size:11px;color:#4f5a4c;padding:0 10px 4px;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #preset:empty{display:none}
   #go:disabled{opacity:.55}
   #choices{display:none;flex:0 1 auto;max-height:32dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#fff8ea;border-bottom:1px solid #e3ddd0;padding:8px 10px}
   .choice-title{font-size:13px;font-weight:600;margin-bottom:6px}
@@ -157,7 +150,7 @@
 </style>
 </head>
 <body>
-<header><div class="demo" id="buildInfo" title="估計，待實車校正；即時槍況未提供">預覽版・估計，待實車校正</div><div class="head-actions"><button id="shareBtn" type="button" aria-label="分享行程連結給朋友" title="分享行程（不含目前位置與電量）">分享行程</button><button id="gearBtn" type="button" aria-label="設定" title="設定">⚙</button></div></header>
+<header><div class="demo" id="buildInfo"></div><div class="head-actions"><button id="shareBtn" type="button" aria-label="分享行程連結給朋友" title="分享行程（不含目前位置與電量）">分享行程</button><button id="gearBtn" type="button" aria-label="設定" title="設定">⚙</button></div></header>
 
 <div id="settingsOverlay" role="dialog" aria-modal="true" aria-label="設定">
   <div id="settingsSheet">
@@ -244,8 +237,8 @@
 </div>
 
 <div class="inputs">
-  <div class="field-wrap"><label for="origin">起點</label><div class="input-locate"><input id="origin" value="" placeholder="目前位置" autocomplete="off" aria-label="起點，打地址、店名、地名，或貼 Google Maps 連結" aria-expanded="false"><button id="locateBtn" type="button" aria-label="用目前位置當起點" title="用目前位置當起點"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div><button id="locateStatus" type="button" role="status" aria-live="polite"></button><div class="suggest" id="suggest-origin" role="listbox" aria-label="起點搜尋建議"></div></div>
-  <div class="field-wrap"><label for="dest">目的地</label><input id="dest" value="" placeholder="地址或店名" autocomplete="off" aria-label="目的地，打地址、店名、地名，或貼 Google Maps 連結" aria-expanded="false"><div class="suggest" id="suggest-dest" role="listbox" aria-label="目的地搜尋建議"></div></div>
+  <div class="field-wrap"><label for="origin">起點</label><div class="input-locate"><input id="origin" value="" placeholder="" autocomplete="off" aria-label="起點" aria-expanded="false"><button id="locateBtn" type="button" aria-label="用目前位置當起點" title="用目前位置當起點"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div><div class="suggest" id="suggest-origin" role="listbox" aria-label="起點搜尋建議"></div></div>
+  <div class="field-wrap"><label for="dest">目的地</label><input id="dest" value="" placeholder="" autocomplete="off" aria-label="目的地" aria-expanded="false"><div class="suggest" id="suggest-dest" role="listbox" aria-label="目的地搜尋建議"></div></div>
   <div><label for="pct">現在電量%</label><input id="pct" type="number" min="0" max="100" value="80" aria-label="現在電量%"></div>
 </div>
 <div class="row2">
@@ -256,7 +249,6 @@
   <button id="go">排充電</button>
   <div class="nav-slot"><a id="startNav" class="disabled" href="#" target="_blank" rel="noopener" aria-disabled="true" tabindex="-1" title="先按排充電，規劃好就能開始導航">開始導航</a></div>
 </div>
-<div id="preset"></div>
 <div id="choices"></div>
 <div id="map"></div>
 <div id="result">
@@ -967,9 +959,6 @@ function loadStations(){
       missing: all.length - withCoord.length, excluded: excluded, usable: stations.length };
     stationTableDate = window.TeslaTrip.stationDateLabel(doc.generatedAt);
     stationTableCount = all.length;
-    var d = el("buildInfo");
-    if (d) d.textContent = "預覽版・站表 " + (stationTableDate || "日期未提供") +
-      "・" + all.length.toLocaleString() + "站";
     applyStationFilter();
     refreshLocalInfo();
     return stations;
@@ -1173,7 +1162,7 @@ function geocode(rawQ, opts){
     }, function(){ return []; });
   }
   if (parsed && parsed.outside) {
-    geocodeHint = "找不到，換個關鍵字或在地圖上點選";
+    geocodeHint = "找不到";
     return Promise.resolve([]);
   }
   var q = normalizeQuery(parsed && parsed.searchText ? parsed.searchText : rawQ);
@@ -1286,7 +1275,7 @@ function hideChoices(){ el("choices").style.display = "none"; el("choices").inne
 function showChoices(field, candidates, msg){
   var box = el("choices");
   var name = field === "origin" ? "起點" : "目的地";
-  var html = '<div class="choice-title">' + esc(msg) + "</div>";
+  var html = msg ? '<div class="choice-title">' + esc(msg) + "</div>" : "";
   candidates.forEach(function(c, i){
     html += '<button type="button" class="choice" data-i="' + i + '">' +
       esc(c.label || c.display) +
@@ -1310,22 +1299,21 @@ function showChoices(field, candidates, msg){
   var pickBtn = box.querySelector(".choice.pick");
   if (pickBtn && map) pickBtn.onclick = function(){
     pickTarget = field;
-    box.innerHTML = '<div class="choice-title">請在下方地圖點一下' + name + "位置</div>";
+    box.innerHTML = '<div class="choice-title">點地圖選' + name + "</div>";
     map.getContainer().scrollIntoView({ block: "center" });
   };
 }
 function resolvePlace(field){
   var q = el(field).value.trim();
-  if (!q) { showChoices(field, [], (field === "origin" ? "起點" : "目的地") + "還沒填，請輸入地址、店名，或貼 Google Maps 連結"); return Promise.resolve(null); }
+  if (!q) { showChoices(field, [], ""); return Promise.resolve(null); }
   if (selected[field] && selected[field].query === q) return Promise.resolve(selected[field]);
   return geocode(q).then(function(cands){
     if (!cands.length) {
-      showChoices(field, [], "找不到，換個關鍵字或在地圖上點選");
+      showChoices(field, [], "找不到");
       return null;
     }
     if (cands.length > 1) {
-      showChoices(field, cands, "「" + q + "」有 " + cands.length + " 個可能地點，請選正確的" +
-        (field === "origin" ? "起點" : "目的地"));
+      showChoices(field, cands, "");
       return null;
     }
     selected[field] = cands[0];
@@ -1383,8 +1371,8 @@ function startMapPick(field){
   pickTarget = field;
   hideSuggest(field);
   var box = el("choices");
-  box.innerHTML = '<div class="choice-title">請在下方地圖點一下' +
-    (field === "origin" ? "起點" : "目的地") + "位置</div>";
+  box.innerHTML = '<div class="choice-title">點地圖選' +
+    (field === "origin" ? "起點" : "目的地") + "</div>";
   box.style.display = "block";
   map.getContainer().scrollIntoView({ block: "center" });
 }
@@ -1524,7 +1512,7 @@ function scheduleSuggest(field){
     lastSuggestMs = Math.round(((window.performance && performance.now)
       ? performance.now() : Date.now()) - startedAt);
   } else if (q.length >= 2) {
-    showSuggestMsg(field, "搜尋「" + q + "」中…");
+    showSuggestMsg(field, "搜尋中…");
   } else {
     hideSuggest(field); return;
   }
@@ -1541,7 +1529,7 @@ function scheduleSuggest(field){
       var merged = rankCandidates(
         mergeCandidates(remote.concat(local)), q).slice(0, 8);
       if (merged.length) {
-        renderSuggest(field, merged, pending ? "搜尋更多店家中…" : null);
+        renderSuggest(field, merged, pending ? "搜尋中…" : null);
         if (lastSuggestMs == null || pending)
           lastSuggestMs = Math.round(((window.performance && performance.now)
             ? performance.now() : Date.now()) - startedAt);
@@ -1556,15 +1544,13 @@ function scheduleSuggest(field){
       var merged = rankCandidates(
         mergeCandidates(cands.concat(local)), q).slice(0, 8);
       if (!merged.length)
-        showSuggestMsg(field, "找不到「" + q + "」。試試店名＋地區，" +
-          "例：牛肉麵 台中；或貼 Google Maps 連結、在地圖上點選。");
+        showSuggestMsg(field, "找不到");
       else renderSuggest(field, merged);
     }, function(){
       if (!stillCurrent()) return;
       suggestAbort[field] = null;
       if (local.length) renderSuggest(field, local);
-      else showSuggestMsg(field, "搜尋連不上，稍後再試；" +
-        "或貼 Google Maps 連結、在地圖上點選。");
+      else showSuggestMsg(field, "搜尋連不上");
     });
   }, 180);
 }
@@ -2091,7 +2077,7 @@ function plan(forceRoute, explicit){
     planSeq++;
     hideSuggest("origin"); hideSuggest("dest"); hideChoices(); hideStartNav();
     el("go").disabled = false;
-    el("warn").textContent = "輸入目的地：地址、店名都可以，也可以貼 Google Maps 連結；打 2 個字跳候選，點選後自動排充電。";
+    el("warn").textContent = "";
     if (explicit) el("dest").focus();
     return;
   }
@@ -2099,7 +2085,7 @@ function plan(forceRoute, explicit){
   hideSuggest("origin"); hideSuggest("dest");
   el("go").disabled = true;
   hideStartNav();
-  el("warn").textContent = "路線計算中…";
+  el("warn").textContent = "";
   loadStations()
     .then(function(){ return resolveOrigin(); })
     .then(function(origin){
@@ -2112,9 +2098,7 @@ function plan(forceRoute, explicit){
       if (!pair || pair.missing) {
         if (seq === planSeq) {
           el("nodes").innerHTML = "";
-          el("warn").textContent = pair && pair.missing === "origin"
-            ? "起點還沒定：點起點右邊的定位鈕用目前位置，或在起點打地名選候選。"
-            : "請選正確的目的地，選好自動試算。";
+          el("warn").textContent = "";
           if (explicit && pair && pair.missing === "origin") el("origin").focus();
         }
         return null;
@@ -2311,12 +2295,10 @@ function initFromShareHash(){
   } else {
     selected.origin = null;
     el("origin").value = "";
-    el("origin").placeholder = "目前位置";
+    el("origin").placeholder = "";
   }
   lastChosenStationIds = [];
   fillSettingsPanel();
-  el("preset").textContent = "朋友分享的行程：用你的車和現在電量重算" +
-    (p.o ? "" : "，起點用你的目前位置");
   try { history.replaceState(null, "", location.pathname + location.search); }
   catch (e) {}
   plan(false);
@@ -2360,8 +2342,6 @@ function restore(){
       var days = Math.floor((Date.now() - t.at) / 86400000);
       var pre = E.nextLaunchPreset({ lastArrivalPct: t.arrivalPct, nights: t.nights,
         overnightPct: t.overnightPct, localPct: t.localPct, daysSince: days });
-      el("preset").textContent = "預設電量：" + pre.note + "，預估現在 " +
-        Math.round(pre.pct) + "%，不對請改實際電量";
       if (!pre.stale) el("pct").value = Math.round(pre.pct);
     }
   } catch (e) {}
@@ -2383,58 +2363,30 @@ function pickCar(next){
 el("carM3").onclick = function(){ pickCar("M3"); };
 el("carMY").onclick = function(){ pickCar("MY"); };
 el("go").onclick = function(){ plan(true, true); };
-/* 起點定位：開頁自動定位目前位置。成功直接填入起點；
-   定位中按鈕轉圈＋起點下方顯示「定位中…」，點了立刻有反應；
-   失敗不靜默：起點下方出現可點的重試小按鈕＋原因，也可改打地名 */
+/* 起點定位：開頁自動定位目前位置，成功直接填入起點；
+   定位中只有小按鈕轉圈。失敗安靜不跳字：起點留著可手動打地名，
+   小按鈕可再點重試。 */
 var locating = null, locatingExplicit = false;
-function setLocateState(state, msg){
-  var btn = el("locateBtn"), st = el("locateStatus");
+function setLocateState(state){
+  var btn = el("locateBtn");
   btn.classList.toggle("locating", state === "locating");
-  btn.classList.toggle("failed", state === "failed");
   btn.setAttribute("aria-busy", state === "locating" ? "true" : "false");
-  btn.title = state === "locating" ? "定位中…" :
-    state === "failed" ? "定位失敗，點這裡重試" : "用目前位置當起點";
-  if (state === "idle") { st.classList.remove("show"); st.textContent = ""; return; }
-  st.textContent = msg;
-  st.disabled = state === "locating";
-  st.classList.add("show");
-}
-function locateFailShort(err){
-  if (err && err.code === 1) return "定位被拒絕，點這裡重試";
-  if (err && err.code === 3) return "定位逾時，點這裡重試";
-  return "定位失敗，點這裡重試";
-}
-function locateFailText(err){
-  if (!window.isSecureContext)
-    return "定位失敗：這個頁面不是安全連線，瀏覽器不給定位。點這裡重試，或在起點打地名。";
-  if (err && err.code === 1)
-    return "定位被拒絕：請在瀏覽器允許定位後，點這裡重試；或在起點打地名。";
-  if (err && err.code === 3)
-    return "定位逾時：點這裡再試一次，或在起點打地名。";
-  return "定位失敗：點這裡再試一次，或在起點打地名。";
 }
 function locateOrigin(explicit){
   if (locating) {
-    /* 定位進行中又點：立刻回應，並把這次視為使用者主動定位，結果要講清楚 */
-    if (explicit) {
-      locatingExplicit = true;
-      setLocateState("locating", "定位中…");
-      showToast("定位中…");
-    }
+    if (explicit) locatingExplicit = true;
     return locating;
   }
   locatingExplicit = !!explicit;
-  setLocateState("locating", "定位中…");
+  setLocateState("locating");
   locating = new Promise(function(resolve){
-    function fail(err){
+    function fail(){
       locating = null;
-      if (!el("origin").value.trim()) el("origin").placeholder = "打地名";
-      setLocateState("failed", locateFailShort(err));
-      if (locatingExplicit)
-        el("warn").innerHTML = '<span class="red">' + esc(locateFailText(err)) + "</span>";
+      if (!el("origin").value.trim()) el("origin").placeholder = "";
+      setLocateState("idle");
       resolve(null);
     }
-    if (!navigator.geolocation) { fail(null); return; }
+    if (!navigator.geolocation) { fail(); return; }
     function attempt(highAccuracy){
       try {
         navigator.geolocation.getCurrentPosition(function(pos){
@@ -2446,11 +2398,10 @@ function locateOrigin(explicit){
           selected.origin = { label: "目前位置", display: "目前位置", isCurrent: true,
             lat: pos.coords.latitude, lng: pos.coords.longitude, query: "目前位置" };
           el("origin").value = "目前位置";
-          el("origin").placeholder = "目前位置";
+          el("origin").placeholder = "";
           hideSuggest("origin");
           setLocateState("idle");
-          if (locatingExplicit) showToast("已定位目前位置");
-          /* 地圖移到目前位置，讓人一眼看到定位成功（已排好路線時不搶地圖） */
+          /* 地圖移到目前位置（已排好路線時不搶地圖） */
           if (map && !selected.dest)
             map.easeTo({ center: [pos.coords.longitude, pos.coords.latitude],
               zoom: Math.max(map.getZoom(), 12) });
@@ -2458,10 +2409,10 @@ function locateOrigin(explicit){
         }, function(err){
           /* 高精度逾時／取不到時，自動用一般精度再試一次；被拒絕就不重試 */
           if (highAccuracy && err && err.code !== 1) attempt(false);
-          else fail(err);
+          else fail();
         }, { enableHighAccuracy: highAccuracy, timeout: 8000,
              maximumAge: highAccuracy ? 60000 : 300000 });
-      } catch (e) { fail(e); }
+      } catch (e) { fail(); }
     }
     attempt(true);
   });
@@ -2473,7 +2424,6 @@ function locateAndPlan(){
   });
 }
 el("locateBtn").onclick = locateAndPlan;
-el("locateStatus").onclick = locateAndPlan;
 /* 電量框：點進去自動清空（原數字變淡字提示）可直接打新的；
    沒打就離開、或打了無效值，恢復原本數字，不變空、不變 0、不重算 */
 var lastValidPct = el("pct").value;
@@ -2729,7 +2679,7 @@ restore();
 fillSettingsPanel();
 refreshLocalInfo();
 lastValidPct = el("pct").value;
-el("warn").textContent = "輸入目的地：地址、店名都可以，也可以貼 Google Maps 連結；打 2 個字跳候選，點選後自動排充電。";
+el("warn").textContent = "";
 loadStations().catch(function(){ stationsPromise = null; });
 if (!initFromShareHash()) locateOrigin(false);
 </script>
