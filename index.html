@@ -116,22 +116,22 @@
   #result{flex:1 1 auto;min-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;background:#fff;border-top:1px solid #e3ddd0}
   #chain{background:#fff;padding:2px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .nodes{display:flex;flex-direction:column}
-  .node{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid #efe9da}
-  .node .pct{font-size:22px;font-weight:800;text-align:right}
-  .node .name{font-size:15px;color:#1c2a22;font-weight:600}
-  .node .sub{font-size:12px;color:#4f5a4c;text-align:right;white-space:nowrap}
-  .arrow{color:#9aa38f;font-size:11px;padding:2px 0 2px 72px}
+  .node{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:1px;min-height:40px;padding:5px 0;border-bottom:1px solid #efe9da}
+  .node .pct{font-size:21px;font-weight:800;text-align:right;line-height:1.15;white-space:nowrap}
+  .node .name{font-size:15px;color:#1c2a22;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .node .sub{font-size:12px;color:#4f5a4c;text-align:right;white-space:nowrap;line-height:1.35}
+  .node .sub2{grid-column:3;font-size:11.5px;color:#4f5a4c;text-align:right;white-space:nowrap;line-height:1.35}
+  .arrow{color:#9aa38f;font-size:11px;padding:2px 0 2px 64px}
   .green{color:#14632f}.yellow{color:#8a5a00}.red{color:#b02318}
-  #warn{padding:6px 10px 2px;font-size:12px;background:#fff;line-height:1.45;color:#44503f}
+  #warn{padding:6px 10px 4px;font-size:12.5px;background:#fff;line-height:1.4;color:#44503f}
   #warn:empty{display:none}
   #go:disabled{opacity:.55}
   #choices{display:none;flex:0 1 auto;max-height:32dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#fff8ea;border-bottom:1px solid #e3ddd0;padding:8px 10px}
   .choice-title{font-size:13px;font-weight:600;margin-bottom:6px}
   .choice{display:block;width:100%;text-align:left;min-height:44px;padding:8px 10px;margin-top:6px;border:1px solid #cfc8b8;border-radius:8px;background:#fff;font-size:14px;color:#1c2a22}
   .choice.pick{border-color:#0f2a1d;font-weight:600}
-  .node .op{font-size:11px;color:#4f5a4c;font-weight:400}
+  .node .op{grid-column:2;font-size:11px;color:#4f5a4c;font-weight:400;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .node .name a{color:#0f2a1d;text-decoration:underline;text-underline-offset:2px}
-  .node .op a{color:#1c7a3d;font-weight:700;text-decoration:none}
   .pin{width:26px;height:26px;border-radius:50%;background:#e8a33d;color:#201503;border:2px solid #17181c;font-size:14px;font-weight:800;line-height:22px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6);cursor:pointer}
   /* 目前位置藍點：白圈藍心＋淡藍光暈，排了路線也看得到 */
   .current-dot{position:relative;width:52px;height:52px;pointer-events:none}
@@ -143,9 +143,9 @@
   .pin-origin{background:#1c7a3d;color:#fff;font-size:12px}
   .pin-dest{background:#c8402e;color:#fff;font-size:12px;width:auto;padding:0 8px;border-radius:999px}
   .pin-backup{background:#2a2b33;color:#f2ede3;font-size:12px}
-  .report-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px}
-  .report-row .report-lab{font-size:12px;color:#4f5a4c}
-  .report-chip{min-height:44px;padding:0 11px;border:1px solid #cfc8b8;border-radius:999px;background:#fff8ea;color:#5c3d00;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .report-row{grid-column:2/-1;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-top:4px}
+  .report-row .report-lab{font-size:12px;color:#4f5a4c;white-space:nowrap}
+  .report-chip{height:34px;min-width:54px;padding:0 12px;border:1px solid #cfc8b8;border-radius:999px;background:#fff8ea;color:#5c3d00;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
   .report-chip:active{background:#f3e3bd}
   #calib{border-top:1px solid #efe9da;padding:10px 0 2px;margin-top:4px}
   #calib[hidden]{display:none}
@@ -1917,18 +1917,19 @@ function renderPlan(data){
   var overnight = effectiveOvernight();
   var depart = new Date();
   var destPt = data.points[data.points.length - 1];
+  /* 底線照使用者設定，不因山區／東部／夜間自動升（Una 設定 20 就算 20）；
+     山區／東部／夜間只在目的地那行短提示，不改數值 */
   data.points.forEach(function(pt){
-    if (pt.type !== "station") return;
-    var eta = new Date(depart.getTime() +
-      (data.durationMin * pt._pos / Math.max(1, data.totalKm) + 30) * 60000);
-    pt.floor = E.floorFor({ mountain: isMountainPoint(pt), east: isEastPoint(pt),
-      nightArrival: E.isNightArrival(eta) }, E.params(engineParams()));
+    if (pt.type === "station") pt.floor = settings.floor;
   });
   var nightReturn = nights === 0 &&
     E.isNightArrival(new Date(depart.getTime() + data.durationMin * 60000));
-  var destFloor = E.floorFor({ mountain: isMountainPoint(destPt) ||
-      /南投|嘉義縣/.test(data.dest.display || ""), east: isEastPoint(destPt),
-    nightArrival: nightReturn }, E.params(engineParams()));
+  var destFloor = settings.floor;
+  var riskHint = [];
+  if (isMountainPoint(destPt) || /南投|嘉義縣/.test(data.dest.display || ""))
+    riskHint.push("山區");
+  if (isEastPoint(destPt)) riskHint.push("東部");
+  if (nightReturn) riskHint.push("夜間到站");
   var localPct = E.localReservePct({ nights: nights }, car, E.params(engineParams()));
   var returnMainPct = segPct(data.main.seg, 50);
   var backupDirectPct = segPct(data.backup.seg, 50);
@@ -1937,7 +1938,31 @@ function renderPlan(data){
     returnMainPct: returnMainPct, backupDirectPct: backupDirectPct,
     backupViaMainPct: backupViaMainPct, floor: destFloor }, E.params(engineParams()));
   var warn = el("warn"), nodes = el("nodes");
-  var safetyText = "安全目標 " + Math.round(safety.target) + "%";
+  /* 安全目標組成短標示：底線（照設定）＋回站／過夜當地，加總對齊顯示的目標 */
+  var basePct = overnight * nights + localPct;
+  var safetyParts = safety.chosen === "backup"
+    ? [["緊急底線", E.DEFAULTS.emergencyFloor],
+       ["去備案", Math.max(backupDirectPct, backupViaMainPct)]]
+    : [["底線", destFloor], ["回站", returnMainPct]];
+  if (basePct > 0) safetyParts.push(["過夜當地", basePct]);
+  safetyParts = safetyParts.map(function(part){
+    return [part[0], Math.round(part[1])];
+  }).filter(function(part, i){ return i === 0 || part[1] > 0; });
+  var partsSum = safetyParts.reduce(function(sum, part){ return sum + part[1]; }, 0);
+  var partsDiff = Math.round(safety.target) - partsSum;
+  if (partsDiff && safetyParts.length > 1) {
+    var adj = safetyParts[safetyParts.length - 1];
+    if (adj[1] + partsDiff >= 0) adj[1] += partsDiff;
+    safetyParts = safetyParts.filter(function(part, i){
+      return i === 0 || part[1] > 0;
+    });
+  }
+  var safetyBreakdown = safetyParts.map(function(part){
+    return part[0] + part[1];
+  }).join("+");
+  var safetyShort = "安全目標" + Math.round(safety.target) + "%";
+  var safetyText = safetyParts.length > 1
+    ? safetyShort + "（" + safetyBreakdown + "）" : safetyShort;
   if (safety.infeasible) {
     hideStartNav();
     drawRoute(data, []);
@@ -1980,10 +2005,10 @@ function renderPlan(data){
       return ids.length === sharedStationIds.length &&
         ids.every(function(id){ return sharedStationIds.indexOf(id) >= 0; });
     })[0];
-    if (match) { best = match; sharedNote = "照分享的充電站排，用你的車與電量重算"; }
-    else sharedNote = "分享的充電站不適合你的電量，已改排總時間最短";
+    if (match) { best = match; sharedNote = "照分享站排"; }
+    else sharedNote = "已改排最快";
   } else if (sharedTrip) {
-    sharedNote = "朋友分享的行程，用你的車與電量重算";
+    sharedNote = "分享行程";
   }
   var html = "";
   best.chain.forEach(function(node, i){
@@ -1994,30 +2019,35 @@ function renderPlan(data){
     var nameHtml = esc(node.point.name);
     if (node.point.type === "station")
       nameHtml = '<a href="' + navUrl(node.point.lat, node.point.lng) +
-        '" target="_blank" rel="noopener">' + nameHtml + "</a>";
+        '" target="_blank" rel="noopener" title="用 Google Maps 導航到這站" ' +
+        'aria-label="用 Google Maps 導航到' + esc(node.point.name) + '">' +
+        nameHtml + "</a>";
     html += '<div class="node"><div class="pct ' + lv.level + '">' + Math.round(node.arrivePct) +
-      '%</div><div class="name">' + nameHtml +
-      (node.point.type === "station"
-        ? '<div class="op">' + (node.point.operator ? esc(node.point.operator) + "・" : "") +
-          esc(window.TeslaTrip.liveStatusText(node.point)) + "・" +
-          esc(window.TeslaTrip.freshnessText(node.point)) +
-          '<br><a href="' + navUrl(node.point.lat, node.point.lng) +
-          '" target="_blank" rel="noopener">單獨導航到這站 ›</a></div>' +
-          '<div class="report-row"><span class="report-lab">這站有問題？</span>' +
-          '<button type="button" class="report-chip" data-report="broken" data-id="' +
-          esc(node.point.id) + '">壞了</button>' +
-          '<button type="button" class="report-chip" data-report="queue" data-id="' +
-          esc(node.point.id) + '">排隊</button>' +
-          '<button type="button" class="report-chip" data-report="blocked" data-id="' +
-          esc(node.point.id) + '">進不去</button></div>'
-        : (node.point.operator ? '<div class="op">' + esc(node.point.operator) + "</div>" : "")) + "</div>";
+      '%</div><div class="name">' + nameHtml + "</div>";
     if (node.point.type === "station")
-      html += '<div class="sub">充到 ' + Math.round(node.departPct) + "%・約" +
-        Math.round(node.chargeMin) + "分<br>至少 " + Math.round(node.atLeastPct) +
-        "%・底線 " + threshold + "%</div>";
-    else if (node.point.type === "destination")
-      html += '<div class="sub">安全目標 ' + Math.round(safety.target) + "%・" + lv.text + "</div>";
-    else
+      html += '<div class="sub">充到' + Math.round(node.departPct) + "%・約" +
+        Math.round(node.chargeMin) + "分</div>" +
+        '<div class="op">' + (node.point.operator ? esc(node.point.operator) + "・" : "") +
+        esc(window.TeslaTrip.liveStatusText(node.point)
+          .replace("即時槍況未提供", "即時未提供")) + "・" +
+        esc(window.TeslaTrip.freshnessText(node.point)
+          .replace(/查證 \d{4}-/, "查證")) +
+        '</div><div class="sub2">至少' + Math.round(node.atLeastPct) +
+        "%・底線" + threshold + "%</div>" +
+        '<div class="report-row"><span class="report-lab">這站有問題？</span>' +
+        '<button type="button" class="report-chip" data-report="broken" data-id="' +
+        esc(node.point.id) + '">壞了</button>' +
+        '<button type="button" class="report-chip" data-report="queue" data-id="' +
+        esc(node.point.id) + '">排隊</button>' +
+        '<button type="button" class="report-chip" data-report="blocked" data-id="' +
+        esc(node.point.id) + '">進不去</button></div>';
+    else if (node.point.type === "destination") {
+      html += '<div class="sub">' + esc(safetyShort) + "・" + lv.text + "</div>";
+      var destNote = (safetyParts.length > 1 ? safetyBreakdown : "") +
+        (riskHint.length
+          ? (safetyParts.length > 1 ? "・" : "") + riskHint.join("・") : "");
+      if (destNote) html += '<div class="op">' + esc(destNote) + "</div>";
+    } else
       html += '<div class="sub">出發</div>';
     html += "</div>";
   });
@@ -2049,22 +2079,17 @@ function renderPlan(data){
     .map(function(n){ return n.point; }));
   drawRoute(data, best.chain.filter(function(n){ return n.point.type === "station"; })
     .map(function(n){ return n.point; }));
-  var overheadMin = best.stops.length * E.DEFAULTS.stopOverheadMin;
-  var detourOnlyMin = Math.max(0, best.detourMin - overheadMin);
-  warn.innerHTML = Math.round(data.totalKm) + " km・行駛約 " + fmtDur(data.durationMin) +
+  warn.innerHTML = Math.round(data.totalKm) + " km・行駛" +
+    fmtDur(data.durationMin).replace(/ /g, "") +
     (best.stops.length
-      ? "・充電約 " + Math.round(best.chargeMin) + " 分＋繞路 " +
-        Math.round(detourOnlyMin) + " 分＋進出 " + Math.round(overheadMin) +
-        " 分＝多花約 " + Math.round(best.totalMin) + " 分（總時間最短排序）"
+      ? "・充電" + Math.round(best.chargeMin) + "分"
       : "・不用充電") +
-    "・" + esc(safetyText) +
+    "・" + esc(safetyShort) +
     (sharedNote ? "・" + esc(sharedNote) : "") +
-    (reportedCount() ? "・已避開你回報的 " + reportedCount() + " 站" : "") +
-    (settings.sentry && nights > 0 ? "・哨兵模式開（每晚多扣 " + settings.sentryPct + "%，估計）" : "") +
-    (settings.conservative ? "・保守模式開" : "") +
-    (data.elevOk ? "" : "・高度未取得，山路係數估計") +
-    "・即時槍況未提供（站表 " + (stationTableDate || "日期未提供") +
-    "），出發前確認營業與槍況";
+    (reportedCount() ? "・避開回報" + reportedCount() + "站" : "") +
+    (settings.sentry && nights > 0 ? "・哨兵開" : "") +
+    (settings.conservative ? "・保守開" : "") +
+    (data.elevOk ? "" : "・高度估計");
   try {
     localStorage.setItem("teslaMapLastTrip", JSON.stringify({ car: car,
       arrivalPct: best.destinationPct, nights: nights, overnightPct: overnight,
