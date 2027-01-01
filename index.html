@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f2a1d">
 <!-- 版號是唯一來源：每次部署公開站（GitHub Pages）務必改這個值，
      開頁版本檢查、設定裡的版號、站表與分享連結的快取參數都讀它 -->
-<meta name="tesla-build" content="2027-01-02.2">
+<meta name="tesla-build" content="2027-01-02.3">
 <title>特斯拉充電旅遊 Map 預覽版</title>
 <script>
 /* 開頁版本檢查（主畫面／公開連結不會自動更新的解法）：
@@ -296,7 +296,7 @@
       </div>
     </div>
 
-    <div class="set-foot"><div style="display:flex;flex-direction:column;min-width:0"><span id="versionInfo">版 2027-01-02.2・站表載入中</span><span id="localInfo">避開 0 站・校準 0 次</span></div><button id="clearReports" type="button" disabled>清除回報</button></div>
+    <div class="set-foot"><div style="display:flex;flex-direction:column;min-width:0"><span id="versionInfo">版 2027-01-02.3・站表載入中</span><span id="localInfo">避開 0 站・校準 0 次</span></div><button id="clearReports" type="button" disabled>清除回報</button></div>
     <div id="settingsMsg"></div>
     <div class="set-actions">
       <button id="settingsReset" type="button">恢復預設</button>
@@ -726,7 +726,7 @@ var stations = [], stationStats = null, stationsPromise = null;
 var selected = { origin: null, dest: null };
 var geocodeCache = {}, lastGeocodeAt = 0;
 var routeCacheMap = new Map(), pickTarget = null, planSeq = 0;
-var BUILD_ID = window.TESLA_BUILD_ID || "2027-01-02.2";
+var BUILD_ID = window.TESLA_BUILD_ID || "2027-01-02.3";
 var PUBLIC_BASE = "https://cheng84922-stack.github.io/tesla-charging-map/";
 var stationTableDate = "", stationTableCount = 0;
 var reportsCache = null, sharedStationIds = [], sharedTrip = false, sharedMode = false;
@@ -1656,11 +1656,18 @@ function stationScore(s){
   if (s.coord_quality === "geocoded") score += 0.15;
   return score;
 }
+/* 路線服務：主站失敗（各自重試一次）自動切備援站，不讓使用者卡在紅字 */
+function osrmFetch(path){
+  return fetchJson("https://router.project-osrm.org/" + path, 12000, 1)
+    .catch(function(){
+      return fetchJson("https://routing.openstreetmap.de/routed-car/" + path, 12000, 1);
+    });
+}
 function buildRoute(origin, dest){
-  var routeUrl = "https://router.project-osrm.org/route/v1/driving/" +
+  var routePath = "route/v1/driving/" +
     origin.lng + "," + origin.lat + ";" + dest.lng + "," + dest.lat +
     "?overview=full&geometries=geojson&steps=false";
-  return fetchJson(routeUrl, 20000).then(function(doc){
+  return osrmFetch(routePath).then(function(doc){
     if (!doc.routes || !doc.routes.length) throw new Error("路線服務找不到可行車路線");
     var route = doc.routes[0];
     var coords = route.geometry.coordinates.map(function(c){ return { lat: c[1], lng: c[0] }; });
@@ -1714,8 +1721,8 @@ function buildRoute(origin, dest){
     // OSRM table 算每站真繞路時間
     var tablePts = [origin].concat(cand, [dest]);
     var coordStr = tablePts.map(function(p){ return p.lng + "," + p.lat; }).join(";");
-    return fetchJson("https://router.project-osrm.org/table/v1/driving/" + coordStr +
-      "?annotations=duration,distance", 20000).then(function(tab){
+    return osrmFetch("table/v1/driving/" + coordStr +
+      "?annotations=duration,distance").then(function(tab){
       if (!tab.durations || !tab.distances) throw new Error("路線服務無法計算站點繞路");
       var dur = tab.durations, dis = tab.distances, base = dur[0][tablePts.length-1];
       cand.forEach(function(s, i){
@@ -2231,9 +2238,10 @@ function plan(forceRoute, explicit){
       if (seq !== planSeq) return;
       el("nodes").innerHTML = "";
       clearRouteMap();
-      el("warn").innerHTML = '<span class="red">無法試算：' +
-        esc(e && e.message ? e.message : "路線服務失敗") +
-        "。輸入已保留，請稍後按「排充電」重試；不以直線距離代替真路線。</span>";
+      var msg = e && e.message ? e.message : "";
+      if (/連不上|逾時|服務回應|路線服務/.test(msg))
+        msg = "路線連不上，再按一次排充電";
+      el("warn").innerHTML = '<span class="red">' + esc(msg || "排不出來，再按一次排充電") + "</span>";
     })
     .then(function(){
       if (seq === planSeq) el("go").disabled = false;
@@ -2497,22 +2505,7 @@ function showCurrentDot(lat, lng){
     currentMarker.setLngLat([lng, lat]);
   }
 }
-/* 起點欄補附近地名（區／鄉鎮），查不到就維持「目前位置」；
-   座標只送約略值（小數 3 位），夠判區鄉鎮就好 */
-function fillCurrentPlaceName(pt){
-  var url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14" +
-    "&accept-language=zh-TW&lat=" + pt.lat.toFixed(3) + "&lon=" + pt.lng.toFixed(3);
-  fetchJson(url, 6000, 0).then(function(doc){
-    var a = (doc && doc.address) || {};
-    var area = a.suburb || a.town || a.village || a.city_district ||
-      a.district || a.city || a.county || "";
-    if (!area) return;
-    if (selected.origin !== pt) return; /* 使用者已改起點，不覆蓋 */
-    if (el("origin").value.trim().indexOf("目前位置") !== 0) return;
-    pt.label = pt.display = pt.query = "目前位置・" + area;
-    el("origin").value = pt.label;
-  }).catch(function(){});
-}
+/* 起點只寫「目前位置」，不補區名（Una 指定，補了會被截斷） */
 function applyCurrentPosition(pos, explicit){
   var lat = pos.coords.latitude, lng = pos.coords.longitude;
   showCurrentDot(lat, lng);
@@ -2528,7 +2521,6 @@ function applyCurrentPosition(pos, explicit){
   /* 地圖移到目前位置：自己點定位一定移；開頁自動定位在還沒選目的地時移 */
   if (map && (explicit || !selected.dest))
     map.easeTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 13) });
-  fillCurrentPlaceName(pt);
   return pt;
 }
 function locateOrigin(explicit){
