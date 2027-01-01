@@ -2,14 +2,22 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f2a1d">
 <title>特斯拉充電旅遊 Map 預覽版</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
   *{box-sizing:border-box;margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
   html,body{height:100%}
-  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:#f6f3ec;color:#1c2a22}
+  /* 點兩下不縮放整頁：manipulation 關掉雙擊縮放，捲動照常；
+     地圖區另外用 touch-action:none，雙擊／捏合只縮放地圖本身 */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
+  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:#f6f3ec;color:#1c2a22;touch-action:manipulation;overscroll-behavior:none}
+  button,input,select,textarea,a,label{touch-action:manipulation}
+  /* 輸入框字級至少 16px，iOS 點進去不會自動放大整頁 */
+  input,select,textarea{font-size:16px}
+  #settingsSheet,.suggest{touch-action:pan-y;overscroll-behavior:contain}
+  #map,#map .maplibregl-canvas,#map .maplibregl-canvas-container{touch-action:none}
   header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;background:#0f2a1d;color:#fff}
   .head-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
   #shareBtn{height:44px;padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -77,7 +85,7 @@
   .input-locate{position:relative}
   .input-locate input{padding-right:46px}
   /* 觸控區 44px，看到的圓圈只有 36px，不佔畫面又好點 */
-  #locateBtn{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#0f2a1d;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  #locateBtn{position:absolute;z-index:3;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#0f2a1d;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
   #locateBtn:before{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;transform:translate(-50%,-50%);border-radius:50%;background:#f0ead9}
   #locateBtn:active:before{background:#e3dcc6}
   #locateBtn svg{position:relative;width:17px;height:17px}
@@ -125,6 +133,13 @@
   .node .name a{color:#0f2a1d;text-decoration:underline;text-underline-offset:2px}
   .node .op a{color:#1c7a3d;font-weight:700;text-decoration:none}
   .pin{width:26px;height:26px;border-radius:50%;background:#e8a33d;color:#201503;border:2px solid #17181c;font-size:14px;font-weight:800;line-height:22px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6);cursor:pointer}
+  /* 目前位置藍點：白圈藍心＋淡藍光暈，排了路線也看得到 */
+  .current-dot{position:relative;width:52px;height:52px;pointer-events:none}
+  .current-dot:before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(26,115,232,.20)}
+  .current-dot:after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.55)}
+  .current-dot i{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid rgba(26,115,232,.65);animation:currentPulse 2s ease-out infinite}
+  @keyframes currentPulse{0%{width:18px;height:18px;opacity:.9}100%{width:50px;height:50px;opacity:0}}
+  @media (prefers-reduced-motion:reduce){.current-dot i{animation:none;opacity:0}}
   .pin-origin{background:#1c7a3d;color:#fff;font-size:12px}
   .pin-dest{background:#c8402e;color:#fff;font-size:12px;width:auto;padding:0 8px;border-radius:999px}
   .pin-backup{background:#2a2b33;color:#f2ede3;font-size:12px}
@@ -2060,7 +2075,7 @@ function resolveOrigin(){
   var q = el("origin").value.trim();
   if (selected.origin && selected.origin.query === q)
     return Promise.resolve(selected.origin);
-  if (!q || q === "目前位置") return locateOrigin(false);
+  if (!q || q.indexOf("目前位置") === 0) return locateOrigin(false);
   return resolvePlace("origin");
 }
 function routeCacheKey(origin, dest){
@@ -2363,14 +2378,66 @@ function pickCar(next){
 el("carM3").onclick = function(){ pickCar("M3"); };
 el("carMY").onclick = function(){ pickCar("MY"); };
 el("go").onclick = function(){ plan(true, true); };
-/* 起點定位：開頁自動定位目前位置，成功直接填入起點；
+/* 起點定位：開頁自動定位，成功起點欄顯示目前位置、地圖顯示藍點並移到該點；
    定位中只有小按鈕轉圈。失敗安靜不跳字：起點留著可手動打地名，
-   小按鈕可再點重試。 */
+   小按鈕再點就重新呼叫定位（權限改好後立刻能用，不吃舊的失敗結果）。 */
 var locating = null, locatingExplicit = false;
+var currentMarker = null, currentFix = null;
 function setLocateState(state){
   var btn = el("locateBtn");
   btn.classList.toggle("locating", state === "locating");
   btn.setAttribute("aria-busy", state === "locating" ? "true" : "false");
+}
+/* 目前位置藍點：獨立標記，不跟路線標記一起被清掉 */
+function showCurrentDot(lat, lng){
+  currentFix = { lat: lat, lng: lng };
+  if (!map || !window.maplibregl) return;
+  if (!currentMarker) {
+    var node = document.createElement("div");
+    node.className = "current-dot";
+    node.setAttribute("role", "img");
+    node.setAttribute("aria-label", "目前位置");
+    node.innerHTML = "<i></i>";
+    currentMarker = new maplibregl.Marker({ element: node })
+      .setLngLat([lng, lat]).addTo(map);
+    node.style.zIndex = "5";
+  } else {
+    currentMarker.setLngLat([lng, lat]);
+  }
+}
+/* 起點欄補附近地名（區／鄉鎮），查不到就維持「目前位置」；
+   座標只送約略值（小數 3 位），夠判區鄉鎮就好 */
+function fillCurrentPlaceName(pt){
+  var url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14" +
+    "&accept-language=zh-TW&lat=" + pt.lat.toFixed(3) + "&lon=" + pt.lng.toFixed(3);
+  fetchJson(url, 6000, 0).then(function(doc){
+    var a = (doc && doc.address) || {};
+    var area = a.suburb || a.town || a.village || a.city_district ||
+      a.district || a.city || a.county || "";
+    if (!area) return;
+    if (selected.origin !== pt) return; /* 使用者已改起點，不覆蓋 */
+    if (el("origin").value.trim().indexOf("目前位置") !== 0) return;
+    pt.label = pt.display = pt.query = "目前位置・" + area;
+    el("origin").value = pt.label;
+  }).catch(function(){});
+}
+function applyCurrentPosition(pos, explicit){
+  var lat = pos.coords.latitude, lng = pos.coords.longitude;
+  showCurrentDot(lat, lng);
+  var typed = el("origin").value.trim();
+  if (!explicit && typed && typed.indexOf("目前位置") !== 0)
+    return selected.origin; /* 開頁自動定位不蓋掉使用者已打的起點，但藍點照顯示 */
+  var pt = { label: "目前位置", display: "目前位置", isCurrent: true,
+    lat: lat, lng: lng, query: "目前位置" };
+  selected.origin = pt;
+  el("origin").value = "目前位置";
+  el("origin").placeholder = "";
+  hideSuggest("origin");
+  /* 地圖移到目前位置：自己點定位一定移；開頁自動定位在還沒選目的地時移 */
+  if (map && (explicit || !selected.dest))
+    map.easeTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 13) });
+  fillCurrentPlaceName(pt);
+  return pt;
 }
 function locateOrigin(explicit){
   if (locating) {
@@ -2379,44 +2446,56 @@ function locateOrigin(explicit){
   }
   locatingExplicit = !!explicit;
   setLocateState("locating");
+  var settled = false;
   locating = new Promise(function(resolve){
     function fail(){
+      settled = true;
       locating = null;
       if (!el("origin").value.trim()) el("origin").placeholder = "";
       setLocateState("idle");
       resolve(null);
     }
     if (!navigator.geolocation) { fail(); return; }
+    /* 精修：第一筆若太粗，背景用高精度更新藍點與起點座標，不擋畫面 */
+    function refine(pt, accuracy){
+      if (!pt || !pt.isCurrent || !(accuracy > 80)) return;
+      try {
+        navigator.geolocation.getCurrentPosition(function(pos){
+          var lat = pos.coords.latitude, lng = pos.coords.longitude;
+          showCurrentDot(lat, lng);
+          if (selected.origin !== pt) return;
+          var movedKm = havKm(pt, { lat: lat, lng: lng });
+          pt.lat = lat; pt.lng = lng;
+          if (locatingExplicit && map)
+            map.easeTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 13) });
+          if (movedKm > 0.5 && el("dest").value.trim()) plan(false);
+        }, function(){}, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+      } catch (e) {}
+    }
     function attempt(highAccuracy){
       try {
         navigator.geolocation.getCurrentPosition(function(pos){
+          settled = true;
           locating = null;
-          var typed = el("origin").value.trim();
-          if (!locatingExplicit && typed && typed !== "目前位置") {
-            setLocateState("idle"); resolve(selected.origin); return;
-          }
-          selected.origin = { label: "目前位置", display: "目前位置", isCurrent: true,
-            lat: pos.coords.latitude, lng: pos.coords.longitude, query: "目前位置" };
-          el("origin").value = "目前位置";
-          el("origin").placeholder = "";
-          hideSuggest("origin");
           setLocateState("idle");
-          /* 地圖移到目前位置（已排好路線時不搶地圖） */
-          if (map && !selected.dest)
-            map.easeTo({ center: [pos.coords.longitude, pos.coords.latitude],
-              zoom: Math.max(map.getZoom(), 12) });
-          resolve(selected.origin);
+          var pt = applyCurrentPosition(pos, locatingExplicit);
+          resolve(pt);
+          refine(pt, pos.coords.accuracy);
         }, function(err){
-          /* 高精度逾時／取不到時，自動用一般精度再試一次；被拒絕就不重試 */
-          if (highAccuracy && err && err.code !== 1) attempt(false);
+          /* 一般精度取不到（非拒絕）再用高精度試一次；被拒絕不重試、不跳字 */
+          if (!highAccuracy && err && err.code !== 1) attempt(true);
           else fail();
-        }, { enableHighAccuracy: highAccuracy, timeout: 8000,
-             maximumAge: highAccuracy ? 60000 : 300000 });
+        }, { enableHighAccuracy: highAccuracy,
+             timeout: highAccuracy ? 10000 : 7000,
+             maximumAge: highAccuracy ? 0 : 60000 });
       } catch (e) { fail(); }
     }
-    attempt(true);
+    /* 先一般精度：有快取或 Wi-Fi 定位就馬上填起點＋藍點，不等 GPS 慢慢抓 */
+    attempt(false);
   });
-  return locating;
+  var pending = locating;
+  if (settled) locating = null; /* 回呼若同步完成，不留舊 promise 擋下次定位 */
+  return pending;
 }
 function locateAndPlan(){
   locateOrigin(true).then(function(pt){
@@ -2424,6 +2503,13 @@ function locateAndPlan(){
   });
 }
 el("locateBtn").onclick = locateAndPlan;
+/* 整頁防縮放：地圖外雙擊／捏合不放大整頁；地圖內交給地圖自己縮放 */
+document.addEventListener("dblclick", function(e){
+  if (!e.target.closest || !e.target.closest("#map")) e.preventDefault();
+}, { passive: false });
+document.addEventListener("gesturestart", function(e){
+  if (!e.target.closest || !e.target.closest("#map")) e.preventDefault();
+}, { passive: false });
 /* 電量框：點進去自動清空（原數字變淡字提示）可直接打新的；
    沒打就離開、或打了無效值，恢復原本數字，不變空、不變 0、不重算 */
 var lastValidPct = el("pct").value;
